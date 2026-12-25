@@ -5,7 +5,7 @@
   fetch_index.py --add ID ...      додати рядки рішень у data/index.tsv
   fetch_index.py --chains          оновити data/chains.json: інші рішення в тих самих справах
 """
-import argparse, csv, io, json, os, sys, urllib.request, urllib.parse, zipfile
+import argparse, csv, io, json, os, shutil, sys, urllib.request, urllib.parse, zipfile
 from common import CACHE, DATA, FORMS, load_index
 API = 'https://data.gov.ua/api/3/action/package_search?rows=5&q=' 
 # Категорії справ реєстру: військовий облік і мобілізація; звільнення з військової служби; охорона здоров'я; МСЕ
@@ -13,11 +13,16 @@ MAIN = {'13788', '13781', '40174', '40175'}
 # Для Верховного Суду ще проходження служби, оборона й безпека
 SC_EXTRA = {'13780', '40167'}
 SC = {'9901', '9921', '9951'}
+# Стандартний підпис Python-urllib портал відхиляє з кодом 403, хоча robots.txt дозволяє API всім роботам
+UA = {'User-Agent': 'open-data-reader/1.0'}
+
+
+def get(url, timeout=60): return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout)
 
 
 def dataset_url(year):
     q = urllib.parse.quote(f'title:"Єдиний державний реєстр судових рішень за {year} рік"')
-    with urllib.request.urlopen(API + q, timeout=60) as r: res = json.load(r)['result']['results']
+    with get(API + q) as r: res = json.load(r)['result']['results']
     for p in res:
         for x in p['resources']:
             if x['url'].endswith(f'edrsr_data_{year}.zip'): return x['url'], x.get('last_modified', '')
@@ -27,7 +32,11 @@ def dataset_url(year):
 def get_zip(year):
     os.makedirs(CACHE, exist_ok=True); url, mod = dataset_url(year); f = f'{CACHE}/edrsr_{year}_{mod[:10]}.zip'
     if not os.path.exists(f):
-        print('Завантажую', url); urllib.request.urlretrieve(url, f + '.part'); os.rename(f + '.part', f)
+        print('Завантажую', url)
+        with get(url) as r, open(f + '.part', 'wb') as o:
+            shutil.copyfileobj(r, o, 1 << 20); size = r.headers.get('Content-Length')
+        if size and os.path.getsize(f + '.part') != int(size): sys.exit('Набір завантажено не повністю, запустіть ще раз')
+        os.rename(f + '.part', f)
     return f
 
 
