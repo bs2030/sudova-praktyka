@@ -20,7 +20,7 @@ window.METHOD_UK = (m, c) => `<p><strong>Українською</strong> · <a h
 <h2>Джерело</h2>
 <p>Єдине джерело судових рішень: Єдиний державний реєстр. Ми беремо щорічні набори відкритих даних Державної судової адміністрації України на data.gov.ua (${src}). Їх оновлюють щодня, умови використання: Creative Commons із зазначенням джерела. Ця версія порталу зроблена за наборами від ${fmt(m.dataset_date)}.</p>
 <p>Правила сайту реєстру забороняють автоматичний пошук і копіювання. Тому сайт ми не опитуємо програмою: тексти завантажені з сервера відкритих даних, а посилання «Відкрити в реєстрі» веде на офіційну сторінку рішення.</p>
-<p>Розділ <a href="#official">«Що кажуть держоргани»</a> зібрано окремо: із сайтів Омбудсмана, Міноборони, Резерв+ й Уряду. Один запис узято з новини ZMINA, бо самого наказу ми не бачили.</p>
+<p>Розділ <a href="#official">«Позиції держорганів»</a> зібрано окремо: із сайтів Верховної Ради, Омбудсмана, Уряду, Міноборони й Резерв+. Два записи переказано за новинами ZMINA і sud.ua, бо самих документів ми не бачили.</p>
 <h2>Як відбирали рішення</h2>
 <ol>
 <li>У наборах за 2025 і 2026 роки знайшли постанови й рішення в категорії «військового обліку, мобілізаційної підготовки та мобілізації». Це ${num(m.pop.sc, 'uk')} постанови Верховного Суду, ${num(m.pop.ap, 'uk')} апеляційних рішень і ${num(m.pop.fi, 'uk')} рішень першої інстанції.</li>
@@ -67,7 +67,7 @@ window.METHOD_EN = (m, c) => `<div lang="en" style="display:grid;gap:14px"><p><a
 <h2>Source</h2>
 <p>The only source of the decisions is Ukraine’s Unified State Register of Court Decisions. We use the yearly open datasets that the State Judicial Administration publishes on data.gov.ua (${src}). They are updated daily under a Creative Commons Attribution licence. This version uses the datasets of ${fmt(m.dataset_date)}.</p>
 <p>The register’s website forbids automated searching and copying, so we do not query it with software. Texts were downloaded from the open-data server, and each “Відкрити в реєстрі” link leads to the official page of the decision.</p>
-<p>The section with <a href="#official">official explanations</a> is separate. It uses the websites of the Ombudsman, the Ministry of Defence, Reserve+ and the Government. One entry comes from a ZMINA news item, because we have not seen the order itself.</p>
+<p>The section with <a href="#official">official explanations</a> is separate. It uses the websites of Parliament, the Ombudsman, the Government, the Ministry of Defence and Reserve+. Two entries retell news items by ZMINA and sud.ua, because we have not seen the documents themselves.</p>
 <h2>How decisions were selected</h2>
 <ol>
 <li>In the 2025 and 2026 datasets we found judgments in the category “military registration, mobilisation preparation and mobilisation”: ${num(m.pop.sc, 'en-GB')} by the Supreme Court, ${num(m.pop.ap, 'en-GB')} on appeal and ${num(m.pop.fi, 'en-GB')} at first instance.</li>

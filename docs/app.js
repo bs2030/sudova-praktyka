@@ -20,23 +20,29 @@ const mark = ok => ok ? '<i class="mk y" aria-hidden="true">✓</i>' : '<i class
 const byRes = (a, b) => Object.keys(RES).indexOf(a.result) - Object.keys(RES).indexOf(b.result) || (a.date < b.date ? 1 : -1);
 const vsItem = (t, ok, own) => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(t.text)}<small>${own ? 'Справа ' + esc(c.case_number) : esc(ppl.situations[c.category].q)} · ${dt(c.date)}</small></span></a></li>` : ''; };
 
+// Стрічка: найсвіжіші рішення зверху, виграні й програні разом
+const feed = n => {
+  const have = $('feed').children.length, l = cards.slice(have, have + n);
+  $('feed').insertAdjacentHTML('beforeend', l.map(c => `<li><a href="#card-${esc(c.id)}"><span>${esc(c.title)}</span><span class="meta">${chip(c.result)}<span>${esc(INS[c.instance])}, ${dt(c.date)}</span></span></a></li>`).join(''));
+  $('fresh-n').textContent = `Найновіші рішення зверху, виграні й програні. База станом на ${dt(meta.dataset_date)}.`;
+  $('feed-more').hidden = $('feed').children.length >= cards.length;
+};
 function home() {
   $('lead').textContent = `Уже є ${cards.length} ${plural(cards.length, 'справжня справа', 'справжні справи', 'справжніх справ')}: кому суд допоміг, кому відмовив і чому.`;
-  // Плюс відкриває позиції: спершу суд, потім держоргани. Дві незалежні колонки, щоб сусідні блоки не стрибали
+  // Плюс відкриває позиції судів. Дві незалежні колонки, щоб сусідні блоки не стрибали
   const pos = (x, ok) => { const c = byId.get(x.cards.find(i => byId.get(i)?.instance === 'SC') || x.cards[0]); return `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(x.text)}<small>${esc(INS[c.instance])} · ${dt(c.date)}</small></span></a></li>`; };
-  const sit = k => { const t = ppl.situations[k], o = offi.items.filter(x => x.topics.includes(k)); return `<details class="sit" name="sit"><summary><span><b>${esc(t.q)}</b><small>${esc(t.tile)}</small></span><i class="pl" aria-hidden="true"></i></summary><div class="in"><h3>Правові позиції на користь людини</h3><ul class="vs">${t.can.map(x => pos(x, true)).join('')}</ul><h3>У чому суди відмовляли</h3><ul class="vs">${t.cannot.map(x => pos(x, false)).join('')}</ul>${o.length ? `<h3>Роз’яснення</h3>${offList(o.slice(0, 2))}` : ''}<a class="btn go" style="justify-self:start" href="#cat-${k}">Документи й усі справи</a></div></details>`; };
+  const sit = k => { const t = ppl.situations[k]; return `<details class="sit" name="sit"><summary><span><b>${esc(t.q)}</b><small>${esc(t.tile)}</small></span><i class="pl" aria-hidden="true"></i></summary><div class="in"><h3>Правові позиції на користь людини</h3><ul class="vs">${t.can.map(x => pos(x, true)).join('')}</ul><h3>У чому суди відмовляли</h3><ul class="vs">${t.cannot.map(x => pos(x, false)).join('')}</ul><a class="btn go" style="justify-self:start" href="#cat-${k}">Документи й усі справи</a></div></details>`; };
   if (!$('tiles').firstChild) $('tiles').innerHTML = [ORDER.slice(0, 4), ORDER.slice(4)].map(a => `<div>${a.map(sit).join('')}</div>`).join('');
   $('tk1').textContent = $('tk2').textContent = `Права не скасовано  •  Наша зброя — перо  •  Дані оновлено ${dt(meta.dataset_date)}  •  Рішень у базі: ${cards.length}  •  Верховного Суду: ${ppl.supreme.for.length + ppl.supreme.against.length}  •`;
-  $('hope').innerHTML = ppl.hope.map(t => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}"><span>${esc(t.text)}</span><small>${esc(INS[c.instance])} · ${dt(c.date)}${/Верховний Суд відмовився відкривати/.test(c.later) ? ' · Верховний Суд не став переглядати' : ''}</small></a></li>` : ''; }).join('');
-  $('off-top').outerHTML = offList([0, 5, 8].map(i => offi.items[i])).replace('<ul', '<ul id="off-top"');
-  $('off-all').textContent = `Усі роз’яснення: ${offi.items.length}`;
+  if (!$('feed').firstChild) feed(6);
+  $('off-home').innerHTML = offList(offi.items.filter(x => x.home));
   const f = ppl.supreme.for, a = ppl.supreme.against;
   $('vs-top').innerHTML = [f[2], f[4], f[0], f[9]].map(t => vsItem(t, true)).join('') + [a[0]].map(t => vsItem(t, false)).join('');
   $('vs-all').textContent = `Усі ${f.length + a.length} рішень Верховного Суду`;
 }
 const offList = l => `<ul class="off">${l.map(x => `<li><p>${esc(x.text)}${x.note ? ' ' + esc(x.note) : ''}</p><small><strong>${esc(x.who)}.</strong> <a href="${esc(x.url)}">${esc(x.doc)}</a></small></li>`).join('')}</ul>`;
 function official() {
-  $('official').innerHTML = `<h1>Що кажуть держоргани</h1><p class="lead">Доповіді Омбудсмана, роз’яснення Міноборони, Мін’юсту й Резерв+. Це не рішення суду, і суд може з ними не погодитися. Але на них можна послатися у скарзі чи позові.</p>${DRAFT}
+  $('official').innerHTML = `<h1>Позиції держорганів</h1><p class="lead">Звіти слідчих комісій Ради, доповіді Омбудсмана, постанови Уряду, роз’яснення Міноборони й Резерв+. Це не рішення суду, і суд може з ними не погодитися. Але на них можна послатися у скарзі чи позові.</p>${DRAFT}
 ${ORDER.map(k => [k, offi.items.filter(x => x.topics[0] === k)]).filter(([, l]) => l.length).map(([k, l]) => `<div><h2><a style="color:inherit;text-decoration:none" href="#cat-${k}">${esc(ppl.situations[k].q)}</a></h2>${offList(l)}</div>`).join('')}
 <p>Ми переказали документи своїми словами. Перед тим як посилатися, відкрийте джерело. Перевірено ${dt(offi.checked)}.</p>`;
 }
@@ -97,7 +103,7 @@ function cat(k) {
 <div class="cans"><div><h2>Чого домагалися інші</h2>${say(p.can, true)}</div><div><h2>У чому суд відмовляв</h2>${say(p.cannot, false)}</div></div>
 <div class="key1"><h2 style="margin-bottom:10px">Що варто зібрати</h2><ul style="font-size:18px">${p.docs.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
 ${vs.length ? `<h2>Що сказав Верховний Суд</h2><ul class="vs">${vs.map(([x, ok]) => vsItem(x, ok, true)).join('')}</ul>` : ''}
-${of.length ? `<h2>Що кажуть держоргани</h2>${offList(of)}` : ''}
+${of.length ? `<h2>Позиції держорганів</h2>${offList(of)}` : ''}
 <h2>Усі справи з цієї теми: ${l.length}</h2><div class="list">${l.map(c => `<div class="it"><div>${chip(c.result)}<small>${esc(INS[c.instance])}<br>${dt(c.date)}</small></div><div><h3><a href="#card-${esc(c.id)}">${esc(c.title)}</a></h3></div></div>`).join('')}</div>
 <p>Це добірка, а не статистика: за цими числами не можна судити, як вирішать вашу справу.</p>
 ${s ? `<details class="adv"><summary>Докладно для адвоката</summary><div class="quad">${block('Що спрацьовує', s.works)}${block('Що не спрацьовує', s.fails)}${block('Які докази вирішують', s.evidence)}${block('Де суди розходяться', s.diverge)}</div>${s.note ? `<p style="margin-top:18px"><strong>Чого бракує в добірці.</strong> ${esc(s.note)}</p>` : ''}</details>` : ''}`;
@@ -110,11 +116,13 @@ function route() {
   if (v === 'method') $('method').innerHTML = h === 'method-en' ? window.METHOD_EN(meta, cards) : window.METHOD_UK(meta, cards);
   if (v === 'about') $('about').innerHTML = window.ABOUT(meta, cards);
   for (const x of ['home', 'supreme', 'official', 'catalog', 'card', 'cat', 'method', 'about']) $('v-' + x).hidden = x !== v;
-  document.querySelectorAll('header nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('header nav a').forEach(a => a.getAttribute('href') === '#' + (h === 'fresh' ? h : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.querySelector('.more').open = false;
 }
-addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('main').focus({preventScroll: true}); });
+const place = () => location.hash === '#fresh' ? $('fresh').scrollIntoView() : scrollTo(0, 0);
+addEventListener('hashchange', () => { route(); place(); $('main').focus({preventScroll: true}); });
 
+$('feed-more').addEventListener('click', () => feed(6));
 $('plus').addEventListener('click', () => { const o = $('pos').hidden; $('pos').hidden = !o; $('plus').setAttribute('aria-expanded', o); });
 $('qf').addEventListener('submit', e => { e.preventDefault(); st = {q: $('q0').value.trim(), cat: '', res: '', ins: '', yr: '', court: ''}; location.hash = 'catalog'; });
 for (const [id, k, v] of [['only-sc', 'ins', 'SC'], ['only-win', 'res', 'zadovoleno']]) $(id).addEventListener('click', () => { for (const x in st) st[x] = ''; st[k] = v; catalog(); });
@@ -153,7 +161,7 @@ function support(page, bank) {
 // Публічна версія: data-home на <html> вмикає посилання на «Орієнтир» і блок підтримки (посилання з data/support.json)
 const HOME = document.documentElement.dataset.home;
 if (HOME) {
-  $('more').innerHTML = `<li><a style="color:var(--link)" href="#method">Звідки рішення</a></li><li><a style="color:var(--link)" href="#about">Про проєкт</a></li><li><a style="color:var(--link)" href="${esc(HOME)}">«Орієнтир»: мир і безпека міст</a></li>`;
+  $('more').innerHTML = `<li><a style="color:var(--link)" href="#official">Позиції держорганів</a></li><li><a style="color:var(--link)" href="#method">Звідки рішення</a></li><li><a style="color:var(--link)" href="#about">Про проєкт</a></li><li><a style="color:var(--link)" href="${esc(HOME)}">«Орієнтир»: мир і безпека міст</a></li>`;
   fetch('data/support.json' + VER).then(r => r.json()).then(({url, bank}) => { if (/^(https:\/\/|donat\/)/.test(url || '')) support(url, bank); }).catch(() => {});
 }
 
@@ -165,7 +173,7 @@ Promise.all([get('data/cards.json'), get('data/summaries.json'), get('data/meta.
   cards.sort((x, y) => x.date < y.date ? 1 : -1);
   for (const x of cards) { byId.set(x.id, x); x._s = norm([x.title, x.asked, x.decisive, x.result_note, x.missing, x.later, x.topic, (x.evidence || []).join(' '), x.case_number, x.court, x.quote].join(' ')); }
   setupFilters();
-  const boot = s => { if (s) st = {...st, ...s}; route(); };
+  const boot = s => { if (s) st = {...st, ...s}; route(); if (location.hash === '#fresh') place(); };
   window.claude?.hot?.snapshot?.(() => st);
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
 }).catch(() => { $('lead').textContent = 'Не вдалося завантажити дані. Оновіть сторінку.'; });

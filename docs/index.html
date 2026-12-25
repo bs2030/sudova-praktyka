@@ -38,8 +38,8 @@ header nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}header nav 
 </style>
 <header><div class="out"><div class="bar">
 <a class="name" href="#home"><svg class="sh" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5 22.5 5v9.5c0 6-4.3 10-10.5 12-6.2-2-10.5-6-10.5-12V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 13.5 4 4 6.5-7.5" fill="none" stroke="#eda32f" stroke-width="3"/></svg>Захист прав</a>
-<nav aria-label="Головне меню"><a href="#home">Що сталося?</a><a href="#supreme">Верховний Суд</a><a href="#official">Роз’яснення</a><a href="#catalog">Для адвокатів</a><a id="support-nav" hidden>Задонатити</a>
-<details class="more"><summary id="more-t">Ще</summary><ul id="more"><li>Позасудові випадки</li><li>Нормативка</li><li>Що робити</li><li>Індекс безпеки міст</li><li>Шанси на перемир’я</li></ul></details></nav>
+<nav aria-label="Головне меню"><a href="#home">Що сталося?</a><a href="#fresh">Свіжа практика</a><a href="#supreme">Верховний Суд</a><a href="#catalog">Для адвокатів</a><a id="support-nav" hidden>Задонатити</a>
+<details class="more"><summary id="more-t">Ще</summary><ul id="more"><li><a style="color:var(--link)" href="#official">Позиції держорганів</a></li><li>Позасудові випадки</li><li>Нормативка</li><li>Що робити</li><li>Індекс безпеки міст</li><li>Шанси на перемир’я</li></ul></details></nav>
 </div></div></header>
 
 <main id="main" tabindex="-1" style="outline:none">
@@ -54,9 +54,9 @@ header nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}header nav 
 .pos{background:#f8f7ee;padding:4px 20px 16px}.pos .vs{--line:#d5d2ba;--ink:#1d1f16;--mut:#555842}.pos .vs a{font-size:16.5px;padding:12px 0}.pos>a{color:#414d1c;font-weight:600;display:inline-flex;min-height:44px;align-items:center}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.tiles>div{display:grid;gap:14px}.sit{background:var(--card);border-radius:12px;border:1px solid var(--line)}.sit summary{min-height:108px;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 18px 16px 20px;cursor:pointer;list-style:none;border-radius:12px}.sit summary::-webkit-details-marker{display:none}.sit b{display:block;font:800 25px/1.1 var(--head)}.sit summary small{display:block;font-size:15.5px;line-height:1.4;color:var(--mut);margin-top:4px}.sit .pl{width:40px;height:40px}.sit .pl::before,.sit .pl::after{width:16px;margin-left:-8px}
 .sit .in{padding:0 20px 20px;display:grid;gap:14px}.sit h3{font-size:20px;color:var(--mut);margin-top:4px}.sit .vs a{font-size:16.5px;padding:11px 0}
-.off{list-style:none;padding:0;max-width:none;display:grid;gap:0}.off li{margin:0;padding:14px 0;border-bottom:1px solid var(--line)}.off p{font-size:17px}.off small{display:block;font-size:14.5px;color:var(--mut);margin-top:4px}.off strong{color:var(--ink)}
+.off{list-style:none;padding:0;max-width:none;display:grid;gap:0}.off li{margin:0;padding:14px 0;border-bottom:1px solid var(--line)}.off p{font-size:17px}#off-home .off{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px}.off small{display:block;font-size:14.5px;color:var(--mut);margin-top:4px}.off strong{color:var(--ink)}
 @media(max-width:860px){.hero .wrap,.tiles{grid-template-columns:1fr}}
-.hope{background:var(--top);color:#f3f1e1}.hope p{font-size:18px}.hope ul{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 48px}.hope li{margin:0;border-top:1px solid #6b6d50}.hope li a{display:grid;gap:8px;color:inherit;text-decoration:none;padding:20px 0 24px;font:700 24px/1.24 var(--head)}.hope li a:hover span{text-decoration:underline;text-underline-offset:4px}.hope small{font:400 15px/1.4 "IBM Plex Sans",Arial,sans-serif;color:#f0c274}.hope p a{color:#f0c274}
+.hope{color-scheme:dark;scroll-margin-top:0;background:light-dark(#2b3021,#2b3021);color:#f3f1e1}.hope p{font-size:18px}.hope ul{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 48px}.hope li{margin:0;border-top:1px solid #6b6d50}.hope li a{display:grid;gap:8px;color:inherit;text-decoration:none;padding:20px 0 24px;font:700 24px/1.24 var(--head)}.hope li a:hover span{text-decoration:underline;text-underline-offset:4px}.hope .meta{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font:400 15px/1.4 "IBM Plex Sans",Arial,sans-serif;color:#d3d0b6}.hope .meta .r{font-size:15px}.acts{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}.hope .btn,.acts a{color:#f3f1e1}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 44px}.three>div{display:grid;gap:10px;align-content:start;justify-items:start}.three h3{font-size:28px;font-weight:800}
 @media(max-width:860px){.hope ul,.three{grid-template-columns:1fr}.hope li a{font-size:22px}}
 .find{display:flex;max-width:640px}.find input{flex:1;min-height:50px;padding:8px 14px;border:1.5px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--card);color:var(--ink);font-size:17px}.find button{min-height:50px;border:0;border-radius:0 8px 8px 0;background:var(--top);color:#f3f1e1;font-weight:600;padding:0 22px;cursor:pointer}
@@ -79,16 +79,17 @@ header nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}header nav 
 <div class="tiles" id="tiles"></div>
 <form id="qf" class="find" role="search"><input id="q0" type="search" placeholder="Або пошукайте: догляд, повістка, номер справи" aria-label="Пошук рішень"><button>Знайти</button></form>
 </div></div>
-<div class="band hope"><div class="wrap">
-<h2>Їм вдалося захистити свої права</h2>
-<ul id="hope"></ul>
-<p>Так буває не завжди. Справи, де суд відмовив, тут теж є, щоб ви знали правду наперед.</p>
+<div class="band hope" id="fresh"><div class="wrap">
+<h2>Свіжа релевантна практика</h2>
+<p id="fresh-n"></p>
+<ul id="feed"></ul>
+<div class="acts"><button class="btn" id="feed-more" type="button">Показати ще</button><a href="#catalog">Усі рішення з фільтрами</a></div>
 </div></div>
 <div class="band soft"><div class="wrap">
-<h2>Що кажуть держоргани</h2>
-<p>Листи, доповіді й роз’яснення. Це не рішення суду, але на них можна послатися у скарзі.</p>
-<ul class="off" id="off-top"></ul>
-<p><a href="#official" id="off-all"></a></p>
+<h2>Доповіді й розслідування</h2>
+<p>Що встановили Омбудсман і слідчі комісії Верховної Ради. На це можна послатися у скарзі.</p>
+<div id="off-home"></div>
+<p><a href="#official">Усі позиції держорганів</a></p>
 </div></div>
 <div class="band"><div class="wrap">
 <h2>Захищати країну і захищати права людини можна водночас</h2>
@@ -150,7 +151,7 @@ blockquote{margin:0;font-size:18px;line-height:1.5;max-width:66ch}blockquote::be
 <aside class="pop" id="pop" aria-label="Підтримка порталу" hidden><h3>Допоможіть додати нові справи</h3><p>Картки складає і звіряє з текстами рішень штучний інтелект, і це коштує грошей. Портал безкоштовний, без реклами. Донат отримує студія Comptech Maxi.</p><div><a class="btn go" id="pop-link">Задонатити</a><button class="btn" id="pop-x" type="button">Не зараз</button></div></aside>
 <style>footer{background:var(--soft);border-top:1px solid var(--line)}footer .wrap{gap:6px;font-size:15px}footer p{max-width:none}</style>
 <footer class="band" style="padding-block:24px"><div class="wrap"><p><strong>Це інформація, а не юридична консультація.</strong> Результат у схожій справі не означає такого самого результату у вашій. Картки є чернетками на перевірку адвокатом.</p><p>Незалежний проєкт автора, не державний сайт. Джерело рішень: Єдиний державний реєстр судових рішень, відкриті дані Державної судової адміністрації України (<a href="https://data.gov.ua/dataset/16ab7f06-7414-405f-8354-0a492475272d">data.gov.ua</a>).</p></div></footer>
-<script src="text.js?v=e4de996d"></script>
-<script src="app.js?v=e4de996d"></script>
+<script src="text.js?v=11230918"></script>
+<script src="app.js?v=11230918"></script>
 </body>
 </html>
