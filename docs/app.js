@@ -1,6 +1,7 @@
 // Портал «Поновлення прав»: маршрути, каталог, картки. Дані лежать у data/*.json
 {
 const $ = id => document.getElementById(id);
+const VER = /\?v=\w+$/.exec(document.currentScript?.src || '')?.[0] || '';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const RES = {zadovoleno: 'Суд допоміг', chastkovo: 'Допоміг частково', vidmovleno: 'Суд відмовив', novyi: 'Розглянуть знову'};
 const INS = {SC: 'Верховний Суд', AP: 'Апеляція', FI: 'Перша інстанція'};
@@ -152,10 +153,11 @@ function support(page, bank) {
 const HOME = document.documentElement.dataset.home;
 if (HOME) {
   $('more').innerHTML = `<li><a style="color:var(--link)" href="#method">Звідки рішення</a></li><li><a style="color:var(--link)" href="#about">Про проєкт</a></li><li><a style="color:var(--link)" href="${esc(HOME)}">«Орієнтир»: мир і безпека міст</a></li>`;
-  fetch('data/support.json').then(r => r.json()).then(({url, bank}) => { if (/^(https:\/\/|donat\/)/.test(url || '')) support(url, bank); }).catch(() => {});
+  fetch('data/support.json' + VER).then(r => r.json()).then(({url, bank}) => { if (/^(https:\/\/|donat\/)/.test(url || '')) support(url, bank); }).catch(() => {});
 }
 
-const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
+// Мітка версії з адреси app.js: після оновлення браузер бере нові дані, а не старі з кешу. Її ставить build.py
+const get = u => fetch(u + VER).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
 Promise.all([get('data/cards.json'), get('data/summaries.json'), get('data/meta.json'), get('data/cards.csv'), get('data/people.json'), get('data/official.json')]).then(([a, b, c, d, e, g]) => {
   text.json = a; text.csv = d;
   cards = JSON.parse(a); sums = JSON.parse(b); meta = JSON.parse(c); ppl = JSON.parse(e); offi = JSON.parse(g);

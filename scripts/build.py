@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """data/ -> ../docs/data/: cards.json, cards.csv, summaries.json, meta.json. Друкує підсумкову таблицю."""
-import collections, csv, json, os, re
+import collections, csv, glob, hashlib, json, os, re
 from common import CAT, DATA, INS, INSN, RES, SITE, load_index
 ap = lambda s: re.sub(r"[`'ʼ]", '’', s) if isinstance(s, str) else s
 rd = lambda n: json.load(open(os.path.join(DATA, n), encoding='utf-8'))
+
+
+def stamp():
+    """Мітка версії в адресах скриптів: без неї браузер до 10 хвилин показує нову сторінку зі старою програмою."""
+    h = hashlib.md5()
+    for f in sorted([*glob.glob(f'{SITE}/*.js'), *glob.glob(f'{SITE}/data/*')]): h.update(open(f, 'rb').read())
+    p = f'{SITE}/index.html'; s = open(p, encoding='utf-8').read()
+    open(p, 'w', encoding='utf-8').write(re.sub(r'(src="(?:app|text)\.js)\?v=\w+', rf'\g<1>?v={h.hexdigest()[:8]}', s))
 
 
 def main():
@@ -50,4 +58,4 @@ def main():
     print('Інстанції:', dict(collections.Counter(INSN[c['instance']] for c in cards)), '| судів:', len({c['court'] for c in cards})); print(*(['Не увійшло:'] + skipped if skipped else []), sep='\n  ')
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': main(); stamp()
