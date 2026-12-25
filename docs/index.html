@@ -45,7 +45,7 @@ header nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}header nav 
 <main id="main" tabindex="-1" style="outline:none">
 <section id="v-home">
 <style>
-.hero{background:radial-gradient(62% 74% at 74% 106%,#eda32f5c,#eda32f1f 48%,transparent 76%),var(--top) url(topo.svg) top/cover;color:#f3f1e1}.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px 56px;align-items:start}.hero .say{display:grid;gap:18px;align-content:start}.hero p{font-size:19px;max-width:48ch}.hero .motto{font:800 clamp(27px,3vw,36px)/1.15 var(--head);color:#f5b94f;max-width:none}.motto span{display:inline-block}.hero .own{font-size:15px;color:#cfcdb4}
+.hero{background:radial-gradient(62% 74% at 74% 106%,#eda32f5c,#eda32f1f 48%,transparent 76%),var(--top) url(topo.svg) top/cover;color:#f3f1e1}.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px 56px;align-items:start}.hero .say{display:grid;gap:18px;align-content:start}.hero p{font-size:19px;max-width:48ch}.hero .motto{font:800 clamp(26px,2.9vw,34px)/1.18 var(--head);color:#f5b94f;max-width:none}.motto span{display:inline-block}.hero .own{font-size:15px;color:#cfcdb4}
 .doc{background:#e4e1cc;color:#1d1f16;border-radius:16px;overflow:clip;box-shadow:0 18px 44px #0006}.doc-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 0}.doc-h b{font:800 28px/1 var(--head)}.doc-h span{font-weight:600;font-size:14px;background:#2b3021;color:#f3f1e1;border-radius:99px;padding:5px 12px}
 .doc dl{margin:0;padding:16px 20px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;font-size:16px}.doc dt{color:#555842}.doc dd{margin:0;font-weight:600}
 .tick{background:#2b3021;color:#f0c274;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;padding:7px 0}.tick span{display:inline-block;padding-right:2.2em;animation:run 26s linear infinite}.tick:hover span{animation-play-state:paused}@keyframes run{to{transform:translateX(-100%)}}
@@ -56,9 +56,11 @@ header nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}header nav 
 .sit .in{padding:0 20px 20px;display:grid;gap:14px}.sit h3{font-size:20px;color:var(--mut);margin-top:4px}.sit .vs a{font-size:16.5px;padding:11px 0}
 .off{list-style:none;padding:0;max-width:none;display:grid;gap:0}.off li{margin:0;padding:14px 0;border-bottom:1px solid var(--line)}.off p{font-size:17px}.off small{display:block;font-size:14.5px;color:var(--mut);margin-top:4px}.off strong{color:var(--ink)}
 @media(max-width:860px){.hero .wrap,.tiles{grid-template-columns:1fr}}
-.hope{background:radial-gradient(58% 80% at 16% -6%,#eda32f52,#eda32f1a 50%,transparent 78%),var(--top);color:#f3f1e1}.hope p{font-size:18px}.hope ul{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 48px}.hope li{margin:0;border-top:1px solid #6b6d50}.hope li a{display:grid;gap:8px;color:inherit;text-decoration:none;padding:20px 0 24px;font:700 24px/1.24 var(--head)}.hope li a:hover span{text-decoration:underline;text-underline-offset:4px}.hope small{font:400 15px/1.4 "IBM Plex Sans",Arial,sans-serif;color:#f0c274}.hope p a{color:#f0c274}
+.hero #go{justify-self:start;font-size:18px;min-height:50px;padding:8px 22px}.sky{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:18px 56px;align-items:center;}.field{position:relative;height:210px;cursor:pointer;touch-action:manipulation}.field i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;border:1.5px solid #a5a588;opacity:.75}
+.field .y{width:9px;height:9px;margin:-4.5px;border:0;opacity:1;background:#ffd27a;box-shadow:0 0 6px 2px #ffbe4d,0 0 22px 7px #eda32f73;animation:lit 1s both}.field .p{border:0;opacity:1;background:#e2a445;box-shadow:0 0 12px 3px #eda32f4d;animation:lit 1s both}@keyframes lit{from{opacity:0;transform:scale(.2)}}
+.field .on{outline:2px solid #fff;outline-offset:6px;opacity:1}.story{display:grid;gap:10px;justify-items:start;min-height:200px;align-content:start}.story strong{font:700 25px/1.24 var(--head)}.story div{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}.story a{color:#f3f1e1;font-weight:600;min-height:44px;display:inline-flex;align-items:center}.story small{font-size:15px;color:#f0c274}.story .btn{color:#f3f1e1}.sky .cap{grid-column:1/-1;font-size:15.5px;max-width:80ch;color:#dcd9c1}.cap b{color:#ffd27a}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 44px}.three>div{display:grid;gap:10px;align-content:start;justify-items:start}.three h3{font-size:28px;font-weight:800}
-@media(max-width:860px){.hope ul,.three{grid-template-columns:1fr}.hope li a{font-size:22px}}
+@media(max-width:860px){.three,.sky{grid-template-columns:1fr}.story{min-height:210px}.story strong{font-size:22px}}
 .find{display:flex;max-width:640px}.find input{flex:1;min-height:50px;padding:8px 14px;border:1.5px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--card);color:var(--ink);font-size:17px}.find button{min-height:50px;border:0;border-radius:0 8px 8px 0;background:var(--top);color:#f3f1e1;font-weight:600;padding:0 22px;cursor:pointer}
 .soft{background:var(--soft)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 48px}.two>div{display:grid;gap:12px;align-content:start;justify-items:start}
 .vs{list-style:none;padding:0;max-width:none;display:grid;gap:0}.vs li{margin:0;border-bottom:1px solid var(--line)}.vs a{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:15px 0;color:var(--ink);text-decoration:none;font-size:18px;line-height:1.45}.vs a:hover span{text-decoration:underline}.vs small{display:block;color:var(--mut);font-size:14.5px;margin-top:3px}
@@ -66,23 +68,19 @@ header nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}header nav 
 </style>
 <div class="band hero"><div class="wrap">
 <div class="say"><h1>Захист прав українців під час мобілізації і військової служби</h1>
-<p class="motto"><span>Свавілля минає.</span> <span>Право лишається.</span></p><p id="lead"></p><p class="own">Незалежний портал. Не сайт Міноборони, ТЦК чи Резерв+.</p></div>
+<p class="motto"><span>Ви не самі.</span> <span>За справедливість варто боротися.</span></p><p>Тут ми збираємо все, що допоможе відновити права українців. Щоб порушення не лишалися безкарними.</p><button class="btn go" id="go" type="button">Що у вас сталося?</button><p class="own">Незалежний портал. Не сайт Міноборони, ТЦК чи Резерв+.</p></div>
 <div class="doc"><div class="doc-h"><b>Мої права</b><span>Дійсні</span></div>
 <dl><dt>Чиї</dt><dd>Кожної людини</dd><dt>Діють</dt><dd>І під час воєнного стану</dd><dt>Підстава</dt><dd>Статті 55 і 64 Конституції</dd></dl>
 <div class="tick" aria-hidden="true"><span id="tk1"></span><span id="tk2"></span></div>
 <button class="plus" id="plus" type="button" aria-expanded="false" aria-controls="pos"><span><small>Верховний Суд</small>Правові позиції</span><i class="pl" aria-hidden="true"></i></button>
 <div class="pos" id="pos" hidden><ul class="vs" id="vs-top"></ul><a href="#supreme" id="vs-all"></a></div></div>
+<div class="sky"><p class="cap" id="lead"></p><div class="field" id="field" aria-hidden="true"></div><div class="story"><strong id="st-t" aria-live="polite"></strong><small id="st-s"></small><div><button class="btn" id="st-n" type="button">Інша історія</button><a id="st-a">Відкрити справу</a></div></div></div>
 </div></div>
 <div class="band"><div class="wrap">
-<h2>Що у вас сталося?</h2>
+<h2 id="what">Що у вас сталося?</h2>
 <p>Натисніть плюс, і побачите, що про це вже сказали суди.</p>
 <div class="tiles" id="tiles"></div>
 <form id="qf" class="find" role="search"><input id="q0" type="search" placeholder="Або пошукайте: догляд, повістка, номер справи" aria-label="Пошук рішень"><button>Знайти</button></form>
-</div></div>
-<div class="band hope"><div class="wrap">
-<h2>Їм вдалося захистити свої права</h2>
-<ul id="hope"></ul>
-<p>Так буває не завжди. Справи, де суд відмовив, тут теж є, щоб ви знали правду наперед.</p>
 </div></div>
 <div class="band soft"><div class="wrap">
 <h2>Що кажуть держоргани</h2>
@@ -150,7 +148,7 @@ blockquote{margin:0;font-size:18px;line-height:1.5;max-width:66ch}blockquote::be
 <aside class="pop" id="pop" aria-label="Підтримка порталу" hidden><h3>Допоможіть додати нові справи</h3><p>Картки складає і звіряє з текстами рішень штучний інтелект, і це коштує грошей. Портал безкоштовний, без реклами. Донат отримує студія Comptech Maxi.</p><div><a class="btn go" id="pop-link">Задонатити</a><button class="btn" id="pop-x" type="button">Не зараз</button></div></aside>
 <style>footer{background:var(--soft);border-top:1px solid var(--line)}footer .wrap{gap:6px;font-size:15px}footer p{max-width:none}</style>
 <footer class="band" style="padding-block:24px"><div class="wrap"><p><strong>Це інформація, а не юридична консультація.</strong> Результат у схожій справі не означає такого самого результату у вашій. Картки є чернетками на перевірку адвокатом.</p><p>Незалежний проєкт автора, не державний сайт. Джерело рішень: Єдиний державний реєстр судових рішень, відкриті дані Державної судової адміністрації України (<a href="https://data.gov.ua/dataset/16ab7f06-7414-405f-8354-0a492475272d">data.gov.ua</a>).</p></div></footer>
-<script src="text.js?v=576ee86d"></script>
-<script src="app.js?v=576ee86d"></script>
+<script src="text.js?v=e4bb209a"></script>
+<script src="app.js?v=e4bb209a"></script>
 </body>
 </html>

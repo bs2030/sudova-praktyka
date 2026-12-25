@@ -20,14 +20,32 @@ const mark = ok => ok ? '<i class="mk y" aria-hidden="true">✓</i>' : '<i class
 const byRes = (a, b) => Object.keys(RES).indexOf(a.result) - Object.keys(RES).indexOf(b.result) || (a.date < b.date ? 1 : -1);
 const vsItem = (t, ok, own) => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(t.text)}<small>${own ? 'Справа ' + esc(c.case_number) : esc(ppl.situations[c.category].q)} · ${dt(c.date)}</small></span></a></li>` : ''; };
 
+// Вогники: кожен — одна справа з добірки. Історії з people.json (hope) показуємо першими, далі заголовок картки
+let lamp = 0, sky = [];
+function lights() {
+  const f = $('field'); if (f.firstChild) return;
+  const hope = ppl.hope.map(t => t.id), rest = cards.filter(c => !hope.includes(c.id));
+  sky = [...hope.map(i => byId.get(i)).filter(Boolean), ...rest];
+  const n = sky.length, w = f.clientWidth, h = f.clientHeight, cols = Math.ceil(Math.sqrt(n * w / h)), rows = Math.ceil(n / cols), rnd = k => { const x = Math.sin(k * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const cell = [...Array(cols * rows).keys()].sort((a, b) => rnd(a + 500) - rnd(b + 500));
+  sky = sky.map((c, i) => ({c, x: (cell[i] % cols + .22 + rnd(i) * .56) / cols * 100, y: (Math.floor(cell[i] / cols) + .22 + rnd(i + 99) * .56) / rows * 100}));
+  f.innerHTML = sky.map(({c, x, y}, i) => `<i class="${c.result === 'zadovoleno' ? 'y' : c.result === 'chastkovo' ? 'p' : ''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:${(rnd(i + 7) * 2.2).toFixed(2)}s"></i>`).join('');
+  tell(0);
+}
+function tell(i) {
+  const {c} = sky[lamp = i], own = ppl.hope.find(t => t.id === c.id);
+  $('field').querySelector('.on')?.classList.remove('on'); $('field').children[i].classList.add('on');
+  $('st-a').href = '#card-' + c.id; $('st-t').textContent = own ? own.text : c.title;
+  $('st-s').textContent = `${RES[c.result]} · ${INS[c.instance]} · ${dt(c.date)}`;
+}
 function home() {
-  $('lead').textContent = `Ви не самі. Тут ${cards.length} ${plural(cards.length, 'справжня справа', 'справжні справи', 'справжніх справ')}: чого люди домоглися в суді, у чому їм відмовили і чому.`;
+  $('lead').innerHTML = `Кожен вогник — справжня справа, їх тут ${cards.length}. <b>Яскраві:</b> суд допоміг. Малі: допоміг частково. Порожні кружки: відмовив або повернув на новий розгляд. Натисніть на будь-який.`;
+  lights();
   // Плюс відкриває позиції: спершу суд, потім держоргани. Дві незалежні колонки, щоб сусідні блоки не стрибали
   const pos = (x, ok) => { const c = byId.get(x.cards.find(i => byId.get(i)?.instance === 'SC') || x.cards[0]); return `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(x.text)}<small>${esc(INS[c.instance])} · ${dt(c.date)}</small></span></a></li>`; };
   const sit = k => { const t = ppl.situations[k], o = offi.items.filter(x => x.topics.includes(k)); return `<details class="sit" name="sit"><summary><span><b>${esc(t.q)}</b><small>${esc(t.tile)}</small></span><i class="pl" aria-hidden="true"></i></summary><div class="in"><h3>Правові позиції на користь людини</h3><ul class="vs">${t.can.map(x => pos(x, true)).join('')}</ul><h3>У чому суди відмовляли</h3><ul class="vs">${t.cannot.map(x => pos(x, false)).join('')}</ul>${o.length ? `<h3>Роз’яснення</h3>${offList(o.slice(0, 2))}` : ''}<a class="btn go" style="justify-self:start" href="#cat-${k}">Документи й усі справи</a></div></details>`; };
   if (!$('tiles').firstChild) $('tiles').innerHTML = [ORDER.slice(0, 4), ORDER.slice(4)].map(a => `<div>${a.map(sit).join('')}</div>`).join('');
   $('tk1').textContent = $('tk2').textContent = `Права не скасовано  •  Дані оновлено ${dt(meta.dataset_date)}  •  Рішень у базі: ${cards.length}  •  Верховного Суду: ${ppl.supreme.for.length + ppl.supreme.against.length}  •`;
-  $('hope').innerHTML = ppl.hope.map(t => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}"><span>${esc(t.text)}</span><small>${esc(INS[c.instance])} · ${dt(c.date)}${/Верховний Суд відмовився відкривати/.test(c.later) ? ' · Верховний Суд не став переглядати' : ''}</small></a></li>` : ''; }).join('');
   $('off-top').outerHTML = offList([0, 5, 8].map(i => offi.items[i])).replace('<ul', '<ul id="off-top"');
   $('off-all').textContent = `Усі роз’яснення: ${offi.items.length}`;
   const f = ppl.supreme.for, a = ppl.supreme.against;
@@ -115,6 +133,12 @@ function route() {
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('main').focus({preventScroll: true}); });
 
+$('field').addEventListener('click', e => {
+  const b = $('field').getBoundingClientRect(), d = ({x, y}) => Math.hypot(x / 100 * b.width - e.clientX + b.left, y / 100 * b.height - e.clientY + b.top);
+  if (sky.length) tell(sky.reduce((m, o, i) => d(o) < d(sky[m]) ? i : m, 0));
+});
+$('st-n').addEventListener('click', () => { if (sky.length) tell((lamp + 1) % sky.length); });
+$('go').addEventListener('click', () => $('what').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
 $('plus').addEventListener('click', () => { const o = $('pos').hidden; $('pos').hidden = !o; $('plus').setAttribute('aria-expanded', o); });
 $('qf').addEventListener('submit', e => { e.preventDefault(); st = {q: $('q0').value.trim(), cat: '', res: '', ins: '', yr: '', court: ''}; location.hash = 'catalog'; });
 for (const [id, k, v] of [['only-sc', 'ins', 'SC'], ['only-win', 'res', 'zadovoleno']]) $(id).addEventListener('click', () => { for (const x in st) st[x] = ''; st[k] = v; catalog(); });
