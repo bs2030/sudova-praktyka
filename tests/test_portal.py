@@ -3,6 +3,10 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 import common, verify
 
 
+def load(name):
+    with open(f'{common.SITE}/data/{name}', encoding='utf-8') as f: return json.load(f)
+
+
 class Text(unittest.TestCase):
     def test_rtf(self):
         body = r"{\rtf1\ansi\ansicpg1251{\fonttbl{\f0 Times;}}{\*\generator X;}\pard \b " + ''.join("\\'%02x" % b for b in 'ПОСТАНОВА'.encode('cp1251')) + r"\b0\par \u1030? \'e2\'ee\'ed\~\'e0\emdash 1\{2\}\par}"
@@ -22,8 +26,8 @@ class Data(unittest.TestCase):
     def test_check_and_build(self):
         for s in ('check.py', 'build.py'):
             p = subprocess.run([sys.executable, f'{R}/scripts/{s}'], capture_output=True, text=True); self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        c = json.load(open(f'{common.SITE}/data/cards.json', encoding='utf-8')); self.assertEqual(len(c), len({x['id'] for x in c})); self.assertGreater(len(c), 80)
-        s = json.load(open(f'{common.SITE}/data/summaries.json', encoding='utf-8')); ids = {x['id'] for x in c}
+        c = load('cards.json'); self.assertEqual(len(c), len({x['id'] for x in c})); self.assertGreater(len(c), 80)
+        s = load('summaries.json'); ids = {x['id'] for x in c}
         for v in s.values():
             for f in ('works', 'fails', 'evidence', 'diverge'):
                 for p in v[f]: self.assertTrue(p['cards'] and set(p['cards']) <= ids)
