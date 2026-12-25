@@ -101,12 +101,24 @@ for (const k in files) $(k).addEventListener('click', async () => {
   } catch { $('dlmsg').textContent = 'Не вдалося зберегти файл. Спробуйте ще раз.'; }
 });
 
+// Донат: кнопки й одна підказка в кутку. Після «Не зараз» або переходу до донату вона мовчить 30 днів
+function support(url) {
+  for (const k of ['support-link', 'support-nav', 'pop-link']) $(k).href = url;
+  for (const k of ['support', 'support-nav']) $(k).hidden = false;
+  const pop = $('pop'), KEY = 'donat', seen = () => { try { return +localStorage.getItem(KEY) || 0; } catch { return 0; } };
+  let done = Date.now() - seen() < 30 * 864e5;
+  const quiet = () => { done = true; pop.hidden = true; try { localStorage.setItem(KEY, Date.now()); } catch {} };
+  for (const k of ['pop-x', 'pop-link', 'support-link', 'support-nav']) $(k).addEventListener('click', quiet);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) quiet(); });
+  setTimeout(() => { if (!done) { done = true; pop.hidden = false; } }, 45000);
+}
+
 // Публічна версія: data-home на <html> вмикає посилання на «Орієнтир» і блок підтримки (посилання з data/support.json)
 const HOME = document.documentElement.dataset.home;
 if (HOME) {
   $('more-t').textContent = 'Орієнтир';
   $('more').innerHTML = `<li><a style="color:var(--link)" href="${esc(HOME)}#safety">Ризик у місті</a></li><li><a style="color:var(--link)" href="${esc(HOME)}#ceasefire">Шанси на перемир’я</a></li><li>Позасудові випадки <small>згодом</small></li><li>Нормативка <small>згодом</small></li><li>Що робити <small>згодом</small></li>`;
-  fetch('data/support.json').then(r => r.json()).then(({url}) => { if (/^https:\/\//.test(url || '')) { for (const k of ['support-link', 'support-nav']) $(k).href = url; for (const k of ['support', 'support-nav']) $(k).hidden = false; } }).catch(() => {});
+  fetch('data/support.json').then(r => r.json()).then(({url}) => { if (/^(https:\/\/|donat\/)/.test(url || '')) support(url); }).catch(() => {});
 }
 
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
