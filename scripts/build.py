@@ -35,7 +35,7 @@ def main():
     cards.sort(key=lambda c: (c['date'], c['id']), reverse=True)
     D = f'{SITE}/data'; os.makedirs(D, exist_ok=True); w = lambda n: open(f'{D}/{n}', 'w', encoding='utf-8')
     w('cards.json').write('[\n' + ',\n'.join(json.dumps(c, ensure_ascii=False) for c in cards) + '\n]\n')
-    w('summaries.json').write(json.dumps(sums, ensure_ascii=False, indent=1)); w('meta.json').write(json.dumps(base, ensure_ascii=False, indent=1))
+    w('people.json').write(json.dumps(rd('people.json'), ensure_ascii=False, indent=1)); w('summaries.json').write(json.dumps(sums, ensure_ascii=False, indent=1)); w('meta.json').write(json.dumps(base, ensure_ascii=False, indent=1))
     H = [('id', 'ID у реєстрі'), ('category', 'Категорія'), ('title', 'Суть'), ('result', 'Результат'), ('court', 'Суд'), ('instance', 'Інстанція'), ('date', 'Дата'), ('case_number', 'Номер справи'),
          ('asked', 'Чого просив позивач'), ('result_note', 'Що вирішив суд'), ('decisive', 'Що вирішило справу'), ('evidence', 'Докази'), ('missing', 'Чого не вистачило'), ('force', 'Законна сила'),
          ('appeal', 'Оскарження'), ('later', 'Що було далі'), ('quote', 'Цитата'), ('registry_url', 'Посилання в реєстрі'), ('source_url', 'Файл відкритих даних'), ('checked', 'Звірено'), ('status', 'Позначка')]

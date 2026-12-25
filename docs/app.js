@@ -2,10 +2,10 @@
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const RES = {zadovoleno: 'Задоволено', chastkovo: 'Частково', vidmovleno: 'Відмовлено', novyi: 'Новий розгляд'};
+const RES = {zadovoleno: 'Суд допоміг', chastkovo: 'Допоміг частково', vidmovleno: 'Суд відмовив', novyi: 'Розглянуть знову'};
 const INS = {SC: 'Верховний Суд', AP: 'Апеляція', FI: 'Перша інстанція'};
 const CATS = window.CATEGORIES;
-let cards = [], sums = {}, meta = {}, byId = new Map();
+let cards = [], sums = {}, meta = {}, ppl = {}, byId = new Map();
 let st = {q: '', cat: '', res: '', ins: '', yr: '', court: ''};
 const dt = d => d.split('-').reverse().join('.');
 const norm = s => String(s).toLowerCase().replace(/[’`ʼ]/g, "'");
@@ -13,17 +13,29 @@ const chip = r => `<span class="r r-${esc(r)}"><i class="g g-${esc(r)}"></i>${es
 const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
 const count = (list, r) => list.filter(c => c.result === r).length;
 
+const ORDER = ['zatr', 'rozshuk', 'shtr', 'vidstr', 'vlk', 'bron', 'mob', 'tck'];
+const DRAFT = '<span class="draft">Чернетка, на перевірку адвокатом</span>';
+const mark = ok => ok ? '<i class="mk y" aria-hidden="true">✓</i>' : '<i class="mk n" aria-hidden="true">✕</i>';
+const byRes = (a, b) => Object.keys(RES).indexOf(a.result) - Object.keys(RES).indexOf(b.result) || (a.date < b.date ? 1 : -1);
+const vsItem = (t, ok, own) => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(t.text)}<small>${own ? 'Справа ' + esc(c.case_number) : esc(ppl.situations[c.category].q)} · ${dt(c.date)}</small></span></a></li>` : ''; };
+
 function home() {
-  $('field').innerHTML = CATS.map(([k, n]) => {
-    const l = cards.filter(c => c.category === k).sort((a, b) => Object.keys(RES).indexOf(a.result) - Object.keys(RES).indexOf(b.result));
-    return `<a href="#cat-${k}"><b>${esc(n)}</b><span class="sq${l.length ? '' : ' w'}" role="img" aria-label="${Object.keys(RES).map(r => RES[r] + ': ' + count(l, r)).join(', ')}">${l.map(c => `<i class="g g-${esc(c.result)}"></i>`).join('') || 'картки готуються'}</span></a>`;
-  }).join('');
-  $('key').innerHTML = Object.entries(RES).map(([r, n]) => `<a href="#catalog" data-r="${r}"><i class="g g-${r}"></i><strong>${count(cards, r)}</strong> ${esc(n.toLowerCase())}</a>`).join('');
+  $('lead').textContent = `Тут ${cards.length} ${plural(cards.length, 'справжня справа', 'справжні справи', 'справжніх справ')}: Верховний Суд і апеляції. Оберіть, що сталося, і побачите, кому суд допоміг, кому відмовив і чому.`;
+  $('tiles').innerHTML = ORDER.map(k => { const t = ppl.situations[k]; return `<a href="#cat-${k}"><b>${esc(t.q)}</b><span>${esc(t.tile)}</span></a>`; }).join('');
+  const f = ppl.supreme.for, a = ppl.supreme.against;
+  $('vs-top').innerHTML = [f[0], f[1], f[2], f[4]].map(t => vsItem(t, true)).join('') + [a[0], a[6]].map(t => vsItem(t, false)).join('');
+  $('vs-all').textContent = `Усі ${f.length + a.length} рішень Верховного Суду`;
+}
+function supreme() {
+  const f = ppl.supreme.for, a = ppl.supreme.against, list = (l, ok) => `<ul class="vs">${l.map(t => vsItem(t, ok)).join('')}</ul>`;
+  $('supreme').innerHTML = `<h1>Що сказав Верховний Суд</h1><p class="lead">Інші суди мають зважати на його висновки. Якщо ваша справа схожа, на таке рішення можна послатися: у картці є номер справи й цитата.</p>${DRAFT}
+<div class="cans"><div><h2>Це допоможе людині</h2>${list(f, true)}</div><div><h2>Це треба знати наперед</h2>${list(a, false)}</div></div>
+<p>Це рішення з нашої добірки за 2025–2026 роки, а не всі постанови Верховного Суду про мобілізацію. Частину справ він повернув на новий розгляд, тож остаточний результат там ще невідомий.</p>`;
 }
 
 function opts(id, all, list) { $(id).innerHTML = `<option value="">${all}</option>` + list.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(''); }
 function setupFilters() {
-  opts('f-cat', 'Усі категорії', CATS);
+  opts('f-cat', 'Усі теми', CATS);
   opts('f-res', 'Будь-який', Object.entries(RES));
   opts('f-ins', 'Усі інстанції', Object.entries(INS).filter(([k]) => cards.some(c => c.instance === k)));
   opts('f-yr', 'Усі роки', [...new Set(cards.map(c => c.date.slice(0, 4)))].sort().reverse().map(y => [y, y]));
@@ -42,47 +54,53 @@ function card(id) {
   const c = byId.get(id);
   if (!c) { $('card').innerHTML = '<h1>Такої картки немає</h1><p><a href="#catalog">Перейти до каталогу</a></p>'; return; }
   const cat = CATS.find(x => x[0] === c.category);
-  $('card').innerHTML = `<p><a href="#cat-${esc(c.category)}">${esc(cat[1])}</a></p><h1 style="font-size:clamp(28px,4vw,42px)">${esc(c.title)}</h1><div class="row" style="justify-content:start">${chip(c.result)}<span class="draft">Чернетка, на перевірку адвокатом</span></div>
+  $('card').innerHTML = `<p><a href="#cat-${esc(c.category)}">← ${esc(ppl.situations[c.category].q)}</a></p><h1 style="font-size:clamp(28px,4vw,42px)">${esc(c.title)}</h1><div class="row" style="justify-content:start">${chip(c.result)}<span>${esc(INS[c.instance])}, ${dt(c.date)}</span>${DRAFT}</div>
 <div class="cd"><article>
-<div class="key1"><h2>Що вирішило справу</h2><p>${esc(c.decisive)}</p>${c.evidence?.length ? `<p style="margin:14px 0 6px;font-size:16px"><strong>Докази й документи, на які спирався суд</strong></p><ul>${c.evidence.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}</div>
-<div><h2>Чого просив позивач</h2><p>${esc(c.asked)}</p></div>
+<div><h2>Чого просила людина</h2><p>${esc(c.asked)}</p></div>
 <div><h2>Що вирішив суд</h2><p>${esc(c.result_note)}</p></div>
+<div class="key1"><h2>Чому саме так</h2><p>${esc(c.decisive)}</p>${c.evidence?.length ? `<p style="margin:14px 0 6px;font-size:16px"><strong>Які документи важили</strong></p><ul>${c.evidence.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}</div>
 ${c.missing ? `<div><h2>Чого не вистачило</h2><p>${esc(c.missing)}</p></div>` : ''}
 <div><h2>Що було далі</h2><p>${esc(c.later)}</p></div>
-<div><h2>Цитата з рішення</h2><blockquote>${esc(c.quote)}</blockquote></div>
+<div><h2>Цитата, на яку можна послатися</h2><blockquote>${esc(c.quote)}</blockquote></div>
 </article><aside><dl>
-<dt>Суд</dt><dd>${esc(c.court)}</dd><dt>Інстанція</dt><dd>${esc(INS[c.instance])}</dd><dt>Дата</dt><dd>${dt(c.date)}</dd><dt>Номер справи</dt><dd>${esc(c.case_number)}</dd>
-<dt>Текст рішення</dt><dd><a href="${esc(c.registry_url)}">Відкрити в реєстрі</a>${c.source_url ? `<br><a href="${esc(c.source_url)}">Файл із відкритих даних (RTF)</a>` : ''}</dd>
+<dt>Номер справи</dt><dd>${esc(c.case_number)}</dd><dt>Суд</dt><dd>${esc(c.court)}</dd>
+<dt>Повний текст</dt><dd><a href="${esc(c.registry_url)}">Відкрити в реєстрі</a>${c.source_url ? `<br><a href="${esc(c.source_url)}">Файл із відкритих даних (RTF)</a>` : ''}</dd>
 <dt>Законна сила</dt><dd>${esc(c.force)}</dd><dt>Оскарження</dt><dd>${esc(c.appeal)}</dd>
 ${c.chain?.length ? `<dt>Інші рішення в цій справі за 2025–2026 роки</dt><dd><ul class="chain">${c.chain.map(x => `<li>${dt(x.date)}, ${esc(x.form.toLowerCase())}<br><a href="https://reyestr.court.gov.ua/Review/${esc(x.id)}">${esc(x.court)}</a></li>`).join('')}</ul></dd>` : ''}
 <dt>Звірено з текстом</dt><dd>${dt(c.checked)}</dd></dl></aside></div>`;
 }
 
 function cat(k) {
-  const t = CATS.find(x => x[0] === k), s = sums[k], l = cards.filter(c => c.category === k);
-  if (!t) return catalog();
+  const t = CATS.find(x => x[0] === k), s = sums[k], p = ppl.situations[k], l = cards.filter(c => c.category === k).sort(byRes);
+  if (!t || !p) return home();
   const refs = ids => `<span class="refs">${ids.map(i => byId.get(i)).filter(Boolean).map(c => `<a href="#card-${esc(c.id)}"><i class="g g-${esc(c.result)}"></i>${esc(c.case_number)}</a>`).join('')}</span>`;
-  const block = (h, a, none) => `<div><h2>${h}</h2>${a?.length ? `<ul class="pts">${a.map(p => `<li><p>${esc(p.text)}</p>${refs(p.cards)}</li>`).join('')}</ul>` : `<p>${none}</p>`}</div>`;
-  $('cat').innerHTML = `<h1>${esc(t[1])}</h1><p>${esc(t[2])}</p><div class="key">${Object.entries(RES).map(([r, n]) => `<span class="r r-${r}"><i class="g g-${r}"></i><strong>${count(l, r)}</strong> ${esc(n.toLowerCase())}</span>`).join('')}</div>
-<p>Це ${l.length} ${plural(l.length, 'рішення', 'рішення', 'рішень')} з добірки, а не статистика: за цими числами не можна судити про ймовірність результату.</p>
-${s ? `<div class="quad" style="margin-top:14px">${block('Що спрацьовує', s.works, 'У добірці таких рішень немає.')}${block('Що не спрацьовує', s.fails, 'У добірці таких рішень немає.')}${block('Які докази вирішують', s.evidence, 'Не встановлено.')}${block('Де суди розходяться', s.diverge, 'У цій добірці розходжень не видно.')}</div>${s.note ? `<p><strong>Чого бракує в добірці.</strong> ${esc(s.note)}</p>` : ''}` : '<p>Висновки готуються.</p>'}
-<h2 style="margin-top:14px">Усі рішення категорії</h2><div class="list">${l.map(c => `<div class="it"><div>${chip(c.result)}<small>${dt(c.date)}<br>${esc(INS[c.instance])}</small></div><div><h3><a href="#card-${esc(c.id)}">${esc(c.title)}</a></h3><small>справа ${esc(c.case_number)} · ${esc(c.court)}</small></div></div>`).join('')}</div>`;
+  const links = ids => `<span class="links">${ids.map(i => byId.get(i)).filter(Boolean).map((c, n, a) => `<a href="#card-${esc(c.id)}">${c.instance === 'SC' ? 'Верховний Суд, ' + dt(c.date) : (a.length > 1 ? 'Справа ' + (n + 1) : 'Подивитися справу')}</a>`).join('')}</span>`;
+  const say = (a, ok) => `<ul class="sup1">${a.map(x => `<li>${mark(ok)}<div><p>${esc(x.text)}</p>${links(x.cards)}</div></li>`).join('')}</ul>`;
+  const block = (h, a) => a?.length ? `<div><h3>${h}</h3><ul class="pts">${a.map(x => `<li><p>${esc(x.text)}</p>${refs(x.cards)}</li>`).join('')}</ul></div>` : '';
+  const vs = [...ppl.supreme.for.map(x => [x, true]), ...ppl.supreme.against.map(x => [x, false])].filter(([x]) => byId.get(x.id)?.category === k);
+  $('cat').innerHTML = `<p><a href="#home">← Усі ситуації</a></p><h1>${esc(p.q)}</h1><p class="lead">${esc(p.lead)}</p>${DRAFT}
+<div class="cans"><div><h2>Чого домагалися інші</h2>${say(p.can, true)}</div><div><h2>У чому суд відмовляв</h2>${say(p.cannot, false)}</div></div>
+<div class="key1" style="background:var(--soft);padding:22px 24px"><h2 style="margin-bottom:10px">Що варто зібрати</h2><ul style="font-size:18px">${p.docs.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
+${vs.length ? `<h2>Що сказав Верховний Суд</h2><ul class="vs">${vs.map(([x, ok]) => vsItem(x, ok, true)).join('')}</ul>` : ''}
+<h2>Усі справи з цієї теми: ${l.length}</h2><div class="list">${l.map(c => `<div class="it"><div>${chip(c.result)}<small>${esc(INS[c.instance])}<br>${dt(c.date)}</small></div><div><h3><a href="#card-${esc(c.id)}">${esc(c.title)}</a></h3></div></div>`).join('')}</div>
+<p>Це добірка, а не статистика: за цими числами не можна судити, як вирішать вашу справу.</p>
+${s ? `<details class="adv"><summary>Докладно для адвоката</summary><div class="quad">${block('Що спрацьовує', s.works)}${block('Що не спрацьовує', s.fails)}${block('Які докази вирішують', s.evidence)}${block('Де суди розходяться', s.diverge)}</div>${s.note ? `<p style="margin-top:18px"><strong>Чого бракує в добірці.</strong> ${esc(s.note)}</p>` : ''}</details>` : ''}`;
 }
 
 function route() {
   const h = location.hash.slice(1) || 'home', m = /^(card|cat)-(.+)$/.exec(h);
-  const v = m ? m[1] : h.startsWith('method') ? 'method' : ['home', 'catalog', 'about'].includes(h) ? h : 'home';
-  if (v === 'home') home(); if (v === 'catalog') catalog(); if (v === 'card') card(m[2]); if (v === 'cat') cat(m[2]);
+  const v = m ? m[1] : h.startsWith('method') ? 'method' : ['home', 'catalog', 'about', 'supreme'].includes(h) ? h : 'home';
+  if (v === 'home') home(); if (v === 'supreme') supreme(); if (v === 'catalog') catalog(); if (v === 'card') card(m[2]); if (v === 'cat') cat(m[2]);
   if (v === 'method') $('method').innerHTML = h === 'method-en' ? window.METHOD_EN(meta, cards) : window.METHOD_UK(meta, cards);
   if (v === 'about') $('about').innerHTML = window.ABOUT(meta, cards);
-  for (const x of ['home', 'catalog', 'card', 'cat', 'method', 'about']) $('v-' + x).hidden = x !== v;
+  for (const x of ['home', 'supreme', 'catalog', 'card', 'cat', 'method', 'about']) $('v-' + x).hidden = x !== v;
   document.querySelectorAll('header nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.querySelector('.more').open = false;
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('main').focus({preventScroll: true}); });
 
 $('qf').addEventListener('submit', e => { e.preventDefault(); st = {q: $('q0').value.trim(), cat: '', res: '', ins: '', yr: '', court: ''}; location.hash = 'catalog'; });
-$('key').addEventListener('click', e => { const a = e.target.closest('a'); if (a) st = {q: '', cat: '', res: a.dataset.r, ins: '', yr: '', court: ''}; });
+for (const [id, k, v] of [['only-sc', 'ins', 'SC'], ['only-win', 'res', 'zadovoleno']]) $(id).addEventListener('click', () => { for (const x in st) st[x] = ''; st[k] = v; catalog(); });
 $('flt').addEventListener('input', () => { for (const k in st) st[k] = $('f-' + k).value; catalog(); });
 $('flt').addEventListener('submit', e => e.preventDefault());
 $('reset').addEventListener('click', () => { for (const k in st) st[k] = ''; catalog(); });
@@ -118,20 +136,19 @@ function support(page, bank) {
 // Публічна версія: data-home на <html> вмикає посилання на «Орієнтир» і блок підтримки (посилання з data/support.json)
 const HOME = document.documentElement.dataset.home;
 if (HOME) {
-  $('more-t').textContent = 'Орієнтир';
-  $('more').innerHTML = `<li><a style="color:var(--link)" href="${esc(HOME)}#safety">Ризик у місті</a></li><li><a style="color:var(--link)" href="${esc(HOME)}#ceasefire">Шанси на перемир’я</a></li><li>Позасудові випадки <small>згодом</small></li><li>Нормативка <small>згодом</small></li><li>Що робити <small>згодом</small></li>`;
+  $('more').innerHTML = `<li><a style="color:var(--link)" href="#method">Звідки рішення</a></li><li><a style="color:var(--link)" href="#about">Про проєкт</a></li><li><a style="color:var(--link)" href="${esc(HOME)}">«Орієнтир»: мир і безпека міст</a></li>`;
   fetch('data/support.json').then(r => r.json()).then(({url, bank}) => { if (/^(https:\/\/|donat\/)/.test(url || '')) support(url, bank); }).catch(() => {});
 }
 
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
-Promise.all([get('data/cards.json'), get('data/summaries.json'), get('data/meta.json'), get('data/cards.csv')]).then(([a, b, c, d]) => {
+Promise.all([get('data/cards.json'), get('data/summaries.json'), get('data/meta.json'), get('data/cards.csv'), get('data/people.json')]).then(([a, b, c, d, e]) => {
   text.json = a; text.csv = d;
-  cards = JSON.parse(a); sums = JSON.parse(b); meta = JSON.parse(c);
+  cards = JSON.parse(a); sums = JSON.parse(b); meta = JSON.parse(c); ppl = JSON.parse(e);
   cards.sort((x, y) => x.date < y.date ? 1 : -1);
   for (const x of cards) { byId.set(x.id, x); x._s = norm([x.title, x.asked, x.decisive, x.result_note, x.missing, x.later, x.topic, (x.evidence || []).join(' '), x.case_number, x.court, x.quote].join(' ')); }
   setupFilters();
   const boot = s => { if (s) st = {...st, ...s}; route(); };
   window.claude?.hot?.snapshot?.(() => st);
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
-}).catch(() => { $('field').textContent = 'Не вдалося завантажити дані. Оновіть сторінку.'; });
+}).catch(() => { $('lead').textContent = 'Не вдалося завантажити дані. Оновіть сторінку.'; });
 }
