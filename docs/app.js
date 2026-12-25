@@ -1,11 +1,11 @@
-// Портал про ТЦК і мобілізацію: маршрути, каталог, картки. Дані лежать у data/*.json
+// Портал «Поновлення прав»: маршрути, каталог, картки. Дані лежать у data/*.json
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const RES = {zadovoleno: 'Суд допоміг', chastkovo: 'Допоміг частково', vidmovleno: 'Суд відмовив', novyi: 'Розглянуть знову'};
 const INS = {SC: 'Верховний Суд', AP: 'Апеляція', FI: 'Перша інстанція'};
 const CATS = window.CATEGORIES;
-let cards = [], sums = {}, meta = {}, ppl = {}, byId = new Map();
+let cards = [], sums = {}, meta = {}, ppl = {}, offi = {items: []}, byId = new Map();
 let st = {q: '', cat: '', res: '', ins: '', yr: '', court: ''};
 const dt = d => d.split('-').reverse().join('.');
 const norm = s => String(s).toLowerCase().replace(/[’`ʼ]/g, "'");
@@ -20,11 +20,23 @@ const byRes = (a, b) => Object.keys(RES).indexOf(a.result) - Object.keys(RES).in
 const vsItem = (t, ok, own) => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(t.text)}<small>${own ? 'Справа ' + esc(c.case_number) : esc(ppl.situations[c.category].q)} · ${dt(c.date)}</small></span></a></li>` : ''; };
 
 function home() {
-  $('lead').textContent = `Тут ${cards.length} ${plural(cards.length, 'справжня справа', 'справжні справи', 'справжніх справ')}: Верховний Суд і апеляції. Оберіть, що сталося, і побачите, кому суд допоміг, кому відмовив і чому.`;
-  $('tiles').innerHTML = ORDER.map(k => { const t = ppl.situations[k]; return `<a href="#cat-${k}"><b>${esc(t.q)}</b><span>${esc(t.tile)}</span></a>`; }).join('');
+  $('lead').textContent = `Тут ${cards.length} ${plural(cards.length, 'справжня справа', 'справжні справи', 'справжніх справ')}: Верховний Суд і апеляції. Подивіться, чого люди домоглися, у чому їм відмовили і чому.`;
+  // Плюс відкриває позиції: спершу суд, потім держоргани. Дві незалежні колонки, щоб сусідні блоки не стрибали
+  const pos = (x, ok) => { const c = byId.get(x.cards.find(i => byId.get(i)?.instance === 'SC') || x.cards[0]); return `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(x.text)}<small>${esc(INS[c.instance])} · ${dt(c.date)}</small></span></a></li>`; };
+  const sit = k => { const t = ppl.situations[k], o = offi.items.filter(x => x.topics.includes(k)); return `<details class="sit" name="sit"><summary><span><b>${esc(t.q)}</b><small>${esc(t.tile)}</small></span><i class="pl" aria-hidden="true"></i></summary><div class="in"><h3>Правові позиції на користь людини</h3><ul class="vs">${t.can.map(x => pos(x, true)).join('')}</ul><h3>У чому суди відмовляли</h3><ul class="vs">${t.cannot.map(x => pos(x, false)).join('')}</ul>${o.length ? `<h3>Роз’яснення</h3>${offList(o.slice(0, 2))}` : ''}<a class="btn go" style="justify-self:start" href="#cat-${k}">Документи й усі справи</a></div></details>`; };
+  if (!$('tiles').firstChild) $('tiles').innerHTML = [ORDER.slice(0, 4), ORDER.slice(4)].map(a => `<div>${a.map(sit).join('')}</div>`).join('');
+  $('tk1').textContent = $('tk2').textContent = `Права не скасовано  •  Дані оновлено ${dt(meta.dataset_date)}  •  Рішень у базі: ${cards.length}  •  Верховного Суду: ${ppl.supreme.for.length + ppl.supreme.against.length}  •`;
+  $('off-top').outerHTML = offList([0, 5, 8].map(i => offi.items[i])).replace('<ul', '<ul id="off-top"');
+  $('off-all').textContent = `Усі роз’яснення: ${offi.items.length}`;
   const f = ppl.supreme.for, a = ppl.supreme.against;
-  $('vs-top').innerHTML = [f[0], f[1], f[2], f[4]].map(t => vsItem(t, true)).join('') + [a[0], a[6]].map(t => vsItem(t, false)).join('');
+  $('vs-top').innerHTML = [f[2], f[4], f[0], f[9]].map(t => vsItem(t, true)).join('') + [a[0]].map(t => vsItem(t, false)).join('');
   $('vs-all').textContent = `Усі ${f.length + a.length} рішень Верховного Суду`;
+}
+const offList = l => `<ul class="off">${l.map(x => `<li><p>${esc(x.text)}${x.note ? ' ' + esc(x.note) : ''}</p><small><strong>${esc(x.who)}.</strong> <a href="${esc(x.url)}">${esc(x.doc)}</a></small></li>`).join('')}</ul>`;
+function official() {
+  $('official').innerHTML = `<h1>Що кажуть держоргани</h1><p class="lead">Доповіді Омбудсмана, роз’яснення Міноборони, Мін’юсту й Резерв+. Це не рішення суду, і суд може з ними не погодитися. Але на них можна послатися у скарзі чи позові.</p>${DRAFT}
+${ORDER.map(k => [k, offi.items.filter(x => x.topics[0] === k)]).filter(([, l]) => l.length).map(([k, l]) => `<div><h2><a style="color:inherit;text-decoration:none" href="#cat-${k}">${esc(ppl.situations[k].q)}</a></h2>${offList(l)}</div>`).join('')}
+<p>Ми переказали документи своїми словами. Перед тим як посилатися, відкрийте джерело. Перевірено ${dt(offi.checked)}.</p>`;
 }
 function supreme() {
   const f = ppl.supreme.for, a = ppl.supreme.against, list = (l, ok) => `<ul class="vs">${l.map(t => vsItem(t, ok)).join('')}</ul>`;
@@ -78,10 +90,12 @@ function cat(k) {
   const say = (a, ok) => `<ul class="sup1">${a.map(x => `<li>${mark(ok)}<div><p>${esc(x.text)}</p>${links(x.cards)}</div></li>`).join('')}</ul>`;
   const block = (h, a) => a?.length ? `<div><h3>${h}</h3><ul class="pts">${a.map(x => `<li><p>${esc(x.text)}</p>${refs(x.cards)}</li>`).join('')}</ul></div>` : '';
   const vs = [...ppl.supreme.for.map(x => [x, true]), ...ppl.supreme.against.map(x => [x, false])].filter(([x]) => byId.get(x.id)?.category === k);
+  const of = offi.items.filter(x => x.topics.includes(k));
   $('cat').innerHTML = `<p><a href="#home">← Усі ситуації</a></p><h1>${esc(p.q)}</h1><p class="lead">${esc(p.lead)}</p>${DRAFT}
 <div class="cans"><div><h2>Чого домагалися інші</h2>${say(p.can, true)}</div><div><h2>У чому суд відмовляв</h2>${say(p.cannot, false)}</div></div>
-<div class="key1" style="background:var(--soft);padding:22px 24px"><h2 style="margin-bottom:10px">Що варто зібрати</h2><ul style="font-size:18px">${p.docs.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
+<div class="key1"><h2 style="margin-bottom:10px">Що варто зібрати</h2><ul style="font-size:18px">${p.docs.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
 ${vs.length ? `<h2>Що сказав Верховний Суд</h2><ul class="vs">${vs.map(([x, ok]) => vsItem(x, ok, true)).join('')}</ul>` : ''}
+${of.length ? `<h2>Що кажуть держоргани</h2>${offList(of)}` : ''}
 <h2>Усі справи з цієї теми: ${l.length}</h2><div class="list">${l.map(c => `<div class="it"><div>${chip(c.result)}<small>${esc(INS[c.instance])}<br>${dt(c.date)}</small></div><div><h3><a href="#card-${esc(c.id)}">${esc(c.title)}</a></h3></div></div>`).join('')}</div>
 <p>Це добірка, а не статистика: за цими числами не можна судити, як вирішать вашу справу.</p>
 ${s ? `<details class="adv"><summary>Докладно для адвоката</summary><div class="quad">${block('Що спрацьовує', s.works)}${block('Що не спрацьовує', s.fails)}${block('Які докази вирішують', s.evidence)}${block('Де суди розходяться', s.diverge)}</div>${s.note ? `<p style="margin-top:18px"><strong>Чого бракує в добірці.</strong> ${esc(s.note)}</p>` : ''}</details>` : ''}`;
@@ -89,16 +103,17 @@ ${s ? `<details class="adv"><summary>Докладно для адвоката</s
 
 function route() {
   const h = location.hash.slice(1) || 'home', m = /^(card|cat)-(.+)$/.exec(h);
-  const v = m ? m[1] : h.startsWith('method') ? 'method' : ['home', 'catalog', 'about', 'supreme'].includes(h) ? h : 'home';
-  if (v === 'home') home(); if (v === 'supreme') supreme(); if (v === 'catalog') catalog(); if (v === 'card') card(m[2]); if (v === 'cat') cat(m[2]);
+  const v = m ? m[1] : h.startsWith('method') ? 'method' : ['home', 'catalog', 'about', 'supreme', 'official'].includes(h) ? h : 'home';
+  if (v === 'home') home(); if (v === 'supreme') supreme(); if (v === 'official') official(); if (v === 'catalog') catalog(); if (v === 'card') card(m[2]); if (v === 'cat') cat(m[2]);
   if (v === 'method') $('method').innerHTML = h === 'method-en' ? window.METHOD_EN(meta, cards) : window.METHOD_UK(meta, cards);
   if (v === 'about') $('about').innerHTML = window.ABOUT(meta, cards);
-  for (const x of ['home', 'supreme', 'catalog', 'card', 'cat', 'method', 'about']) $('v-' + x).hidden = x !== v;
+  for (const x of ['home', 'supreme', 'official', 'catalog', 'card', 'cat', 'method', 'about']) $('v-' + x).hidden = x !== v;
   document.querySelectorAll('header nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.querySelector('.more').open = false;
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('main').focus({preventScroll: true}); });
 
+$('plus').addEventListener('click', () => { const o = $('pos').hidden; $('pos').hidden = !o; $('plus').setAttribute('aria-expanded', o); });
 $('qf').addEventListener('submit', e => { e.preventDefault(); st = {q: $('q0').value.trim(), cat: '', res: '', ins: '', yr: '', court: ''}; location.hash = 'catalog'; });
 for (const [id, k, v] of [['only-sc', 'ins', 'SC'], ['only-win', 'res', 'zadovoleno']]) $(id).addEventListener('click', () => { for (const x in st) st[x] = ''; st[k] = v; catalog(); });
 $('flt').addEventListener('input', () => { for (const k in st) st[k] = $('f-' + k).value; catalog(); });
@@ -141,9 +156,9 @@ if (HOME) {
 }
 
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
-Promise.all([get('data/cards.json'), get('data/summaries.json'), get('data/meta.json'), get('data/cards.csv'), get('data/people.json')]).then(([a, b, c, d, e]) => {
+Promise.all([get('data/cards.json'), get('data/summaries.json'), get('data/meta.json'), get('data/cards.csv'), get('data/people.json'), get('data/official.json')]).then(([a, b, c, d, e, g]) => {
   text.json = a; text.csv = d;
-  cards = JSON.parse(a); sums = JSON.parse(b); meta = JSON.parse(c); ppl = JSON.parse(e);
+  cards = JSON.parse(a); sums = JSON.parse(b); meta = JSON.parse(c); ppl = JSON.parse(e); offi = JSON.parse(g);
   cards.sort((x, y) => x.date < y.date ? 1 : -1);
   for (const x of cards) { byId.set(x.id, x); x._s = norm([x.title, x.asked, x.decisive, x.result_note, x.missing, x.later, x.topic, (x.evidence || []).join(' '), x.case_number, x.court, x.quote].join(' ')); }
   setupFilters();

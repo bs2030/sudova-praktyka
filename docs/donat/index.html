@@ -7,18 +7,18 @@
 <meta name="description" content="Хто отримує донати порталу судової практики, на що вони йдуть і як повернути гроші.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Fira+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10161c);--ink:light-dark(#15202b,#e8edf1);--mut:light-dark(#4d5a66,#a3b0bb);--line:light-dark(#cdd5dc,#2f3b46);--blue:light-dark(#1f4b7a,#163654);--link:light-dark(#1f4b7a,#8fc1f0);--soft:light-dark(#f3f1ec,#19222b);--serif:"IBM Plex Serif",Georgia,serif}
+:root{color-scheme:light dark;--bg:light-dark(#e9e7d8,#14160e);--card:light-dark(#f8f7ee,#20231a);--ink:light-dark(#1d1f16,#ecead9);--mut:light-dark(#555842,#adae97);--line:light-dark(#c6c4aa,#3c4030);--top:light-dark(#2b3021,#1f2418);--acc:#eda32f;--link:light-dark(#414d1c,#cdd48e);--soft:light-dark(#dcdac5,#1b1e14);--head:"Fira Sans Condensed","Arial Narrow",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "IBM Plex Sans",Arial,sans-serif}
-h1,h2{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}h1{font-size:clamp(30px,5vw,44px)}h2{font-size:21px}
-p{margin:0;max-width:68ch}a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:3px solid #e8a317;outline-offset:2px}
-header{background:var(--blue)}header a{color:#fff;text-decoration:none;font-family:var(--serif);font-weight:600;font-size:18px;display:inline-flex;align-items:center;min-height:60px}
+h1,h2{font-family:var(--head);font-weight:800;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(36px,5vw,52px)}h2{font-size:25px}
+p{margin:0;max-width:68ch}a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:3px solid #d9860b;outline-offset:2px}
+header{background:var(--top)}header a{color:#f3f1e1;text-decoration:none;font-family:var(--head);font-weight:800;font-size:24px;display:inline-flex;align-items:center;min-height:60px}
 .in{max-width:900px;margin:auto;padding:0 max(16px,2vw)}main.in{display:grid;gap:20px;padding-block:clamp(28px,4vw,48px)}
-.pay{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center;background:var(--soft);padding:24px}.pay svg{display:block;width:220px;height:220px}
+.pay{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border-radius:14px;padding:24px}.pay svg{display:block;width:220px;height:220px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:14px 0;align-items:center}dt{color:var(--mut);font-size:15px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.copy{font:600 14px/1 inherit;font-family:inherit;color:var(--link);background:none;border:1.5px solid currentColor;border-radius:4px;min-height:36px;padding:0 12px;margin:4px 0;cursor:pointer}
-.btn{display:none;align-items:center;min-height:48px;padding:8px 18px;border-radius:4px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;margin-top:14px}
+.copy{font:600 14px/1 inherit;font-family:inherit;color:var(--link);background:none;border:1.5px solid currentColor;border-radius:8px;min-height:36px;padding:0 12px;margin:4px 0;cursor:pointer}
+.btn{display:none;align-items:center;min-height:48px;padding:8px 18px;border-radius:10px;background:var(--acc);color:#1d1f16;font-weight:600;text-decoration:none;margin-top:14px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--link)}details[open]{padding-bottom:18px}.who{margin-top:14px}#pay-p{margin-top:8px}
 .fine{color:var(--mut);font-size:15px}.terms{display:grid;gap:8px}.terms h2{margin-top:16px}
 @media(max-width:640px){.pay{grid-template-columns:1fr;padding:18px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
@@ -26,7 +26,7 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 </style>
 </head>
 <body>
-<header><div class="in"><a href="../">← Портал про ТЦК і мобілізацію</a></div></header>
+<header><div class="in"><a href="../">← Поновлення прав</a></div></header>
 <main class="in">
 <h1>Підтримати портал</h1>
 <p>Картки складає і звіряє з повними текстами рішень штучний інтелект, і це коштує грошей. Портал безкоштовний, реклами на ньому немає, тож додавати нові справи допомагають лише донати.</p>

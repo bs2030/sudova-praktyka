@@ -18,8 +18,9 @@ window.METHOD_UK = (m, c) => `<p><strong>Українською</strong> · <a h
 <h1>Методика</h1>
 <p>Тут описано, звідки взяті рішення, як їх відбирали, хто складав картки і що ще не перевірено. Кожен крок можна повторити за тими самими відкритими даними.</p>
 <h2>Джерело</h2>
-<p>Єдине джерело: Єдиний державний реєстр судових рішень. Ми беремо щорічні набори відкритих даних Державної судової адміністрації України на data.gov.ua (${src}). Їх оновлюють щодня, умови використання: Creative Commons із зазначенням джерела. Ця версія порталу зроблена за наборами від ${fmt(m.dataset_date)}.</p>
+<p>Єдине джерело судових рішень: Єдиний державний реєстр. Ми беремо щорічні набори відкритих даних Державної судової адміністрації України на data.gov.ua (${src}). Їх оновлюють щодня, умови використання: Creative Commons із зазначенням джерела. Ця версія порталу зроблена за наборами від ${fmt(m.dataset_date)}.</p>
 <p>Правила сайту реєстру забороняють автоматичний пошук і копіювання. Тому сайт ми не опитуємо програмою: тексти завантажені з сервера відкритих даних, а посилання «Відкрити в реєстрі» веде на офіційну сторінку рішення.</p>
+<p>Розділ <a href="#official">«Що кажуть держоргани»</a> зібрано окремо: із сайтів Омбудсмана, Міноборони, Резерв+ й Уряду. Один запис узято з новини ZMINA, бо самого наказу ми не бачили.</p>
 <h2>Як відбирали рішення</h2>
 <ol>
 <li>У наборах за 2025 і 2026 роки знайшли постанови й рішення в категорії «військового обліку, мобілізаційної підготовки та мобілізації». Це ${num(m.pop.sc, 'uk')} постанови Верховного Суду, ${num(m.pop.ap, 'uk')} апеляційних рішень і ${num(m.pop.fi, 'uk')} рішень першої інстанції.</li>
@@ -64,8 +65,9 @@ window.METHOD_EN = (m, c) => `<div lang="en" style="display:grid;gap:14px"><p><a
 <h1>Methodology</h1>
 <p>This page explains where the decisions come from, how they were selected, who wrote the summaries and what has not been checked yet. Every step can be repeated with the same open data.</p>
 <h2>Source</h2>
-<p>The only source is Ukraine’s Unified State Register of Court Decisions. We use the yearly open datasets that the State Judicial Administration publishes on data.gov.ua (${src}). They are updated daily under a Creative Commons Attribution licence. This version uses the datasets of ${fmt(m.dataset_date)}.</p>
+<p>The only source of the decisions is Ukraine’s Unified State Register of Court Decisions. We use the yearly open datasets that the State Judicial Administration publishes on data.gov.ua (${src}). They are updated daily under a Creative Commons Attribution licence. This version uses the datasets of ${fmt(m.dataset_date)}.</p>
 <p>The register’s website forbids automated searching and copying, so we do not query it with software. Texts were downloaded from the open-data server, and each “Відкрити в реєстрі” link leads to the official page of the decision.</p>
+<p>The section with <a href="#official">official explanations</a> is separate. It uses the websites of the Ombudsman, the Ministry of Defence, Reserve+ and the Government. One entry comes from a ZMINA news item, because we have not seen the order itself.</p>
 <h2>How decisions were selected</h2>
 <ol>
 <li>In the 2025 and 2026 datasets we found judgments in the category “military registration, mobilisation preparation and mobilisation”: ${num(m.pop.sc, 'en-GB')} by the Supreme Court, ${num(m.pop.ap, 'en-GB')} on appeal and ${num(m.pop.fi, 'en-GB')} at first instance.</li>

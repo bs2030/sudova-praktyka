@@ -43,6 +43,10 @@ def main():
                 if f == 'can' and all(res.get(x) == 'vidmovleno' for x in p['cards']): err.append(f"people.json/{k}: «{p['text'][:40]}…» спирається лише на відмови")
     for t in [*pp['supreme']['for'], *pp['supreme']['against']]:
         if t['id'] not in res: err.append(f"people.json/supreme: немає картки {t['id']}")
+    # Роз'яснення держорганів: тема, автор, документ і посилання обов'язкові
+    of = json.load(open(f'{DATA}/official.json', encoding='utf-8'))
+    for x in of['items']:
+        if not all(x.get(f) for f in ('who', 'doc', 'text')) or not x.get('url', '').startswith('https://') or not x.get('topics') or set(x['topics']) - set(CAT): err.append(f"official.json: «{x.get('text', '')[:40]}…» неповний запис")
     for r, n in PD + WORDS:
         m = re.search(r, re.sub(r'"\d{9}"', '', json.dumps(pp, ensure_ascii=False)))
         if m: err.append(f'people.json: {n}: «{m.group(0)}»')
