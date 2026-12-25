@@ -102,7 +102,9 @@ for (const k in files) $(k).addEventListener('click', async () => {
 });
 
 // Донат: кнопки й одна підказка в кутку. Після «Не зараз» або переходу до донату вона мовчить 30 днів
-function support(url) {
+// На телефоні кнопка одразу відкриває застосунок банку (посилання НБУ), на комп’ютері — сторінку з QR-кодом
+function support(page, bank) {
+  const phone = matchMedia('(pointer: coarse)').matches && /^https:\/\/bank\.gov\.ua\/qr\//.test(bank || ''), url = phone ? bank : page;
   for (const k of ['support-link', 'support-nav', 'pop-link']) $(k).href = url;
   for (const k of ['support', 'support-nav']) $(k).hidden = false;
   const pop = $('pop'), KEY = 'donat', seen = () => { try { return +localStorage.getItem(KEY) || 0; } catch { return 0; } };
@@ -118,7 +120,7 @@ const HOME = document.documentElement.dataset.home;
 if (HOME) {
   $('more-t').textContent = 'Орієнтир';
   $('more').innerHTML = `<li><a style="color:var(--link)" href="${esc(HOME)}#safety">Ризик у місті</a></li><li><a style="color:var(--link)" href="${esc(HOME)}#ceasefire">Шанси на перемир’я</a></li><li>Позасудові випадки <small>згодом</small></li><li>Нормативка <small>згодом</small></li><li>Що робити <small>згодом</small></li>`;
-  fetch('data/support.json').then(r => r.json()).then(({url}) => { if (/^(https:\/\/|donat\/)/.test(url || '')) support(url); }).catch(() => {});
+  fetch('data/support.json').then(r => r.json()).then(({url, bank}) => { if (/^(https:\/\/|donat\/)/.test(url || '')) support(url, bank); }).catch(() => {});
 }
 
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
