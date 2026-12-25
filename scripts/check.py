@@ -43,6 +43,8 @@ def main():
                 if f == 'can' and all(res.get(x) == 'vidmovleno' for x in p['cards']): err.append(f"people.json/{k}: «{p['text'][:40]}…» спирається лише на відмови")
     for t in [*pp['supreme']['for'], *pp['supreme']['against']]:
         if t['id'] not in res: err.append(f"people.json/supreme: немає картки {t['id']}")
+    for t in pp['hope']:
+        if res.get(t['id']) != 'zadovoleno': err.append(f"people.json/hope: {t['id']} не є виграною справою")
     # Роз'яснення держорганів: тема, автор, документ і посилання обов'язкові
     of = json.load(open(f'{DATA}/official.json', encoding='utf-8'))
     for x in of['items']:

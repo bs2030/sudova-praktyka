@@ -1,4 +1,4 @@
-// Портал «Поновлення прав»: маршрути, каталог, картки. Дані лежать у data/*.json
+// Портал «Захист прав»: маршрути, каталог, картки. Дані лежать у data/*.json
 {
 const $ = id => document.getElementById(id);
 const VER = /\?v=\w+$/.exec(document.currentScript?.src || '')?.[0] || '';
@@ -21,12 +21,13 @@ const byRes = (a, b) => Object.keys(RES).indexOf(a.result) - Object.keys(RES).in
 const vsItem = (t, ok, own) => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(t.text)}<small>${own ? 'Справа ' + esc(c.case_number) : esc(ppl.situations[c.category].q)} · ${dt(c.date)}</small></span></a></li>` : ''; };
 
 function home() {
-  $('lead').textContent = `Тут ${cards.length} ${plural(cards.length, 'справжня справа', 'справжні справи', 'справжніх справ')}: Верховний Суд і апеляції. Подивіться, чого люди домоглися, у чому їм відмовили і чому.`;
+  $('lead').textContent = `Ви не самі. Тут ${cards.length} ${plural(cards.length, 'справжня справа', 'справжні справи', 'справжніх справ')}: чого люди домоглися в суді, у чому їм відмовили і чому.`;
   // Плюс відкриває позиції: спершу суд, потім держоргани. Дві незалежні колонки, щоб сусідні блоки не стрибали
   const pos = (x, ok) => { const c = byId.get(x.cards.find(i => byId.get(i)?.instance === 'SC') || x.cards[0]); return `<li><a href="#card-${esc(c.id)}">${mark(ok)}<span>${esc(x.text)}<small>${esc(INS[c.instance])} · ${dt(c.date)}</small></span></a></li>`; };
   const sit = k => { const t = ppl.situations[k], o = offi.items.filter(x => x.topics.includes(k)); return `<details class="sit" name="sit"><summary><span><b>${esc(t.q)}</b><small>${esc(t.tile)}</small></span><i class="pl" aria-hidden="true"></i></summary><div class="in"><h3>Правові позиції на користь людини</h3><ul class="vs">${t.can.map(x => pos(x, true)).join('')}</ul><h3>У чому суди відмовляли</h3><ul class="vs">${t.cannot.map(x => pos(x, false)).join('')}</ul>${o.length ? `<h3>Роз’яснення</h3>${offList(o.slice(0, 2))}` : ''}<a class="btn go" style="justify-self:start" href="#cat-${k}">Документи й усі справи</a></div></details>`; };
   if (!$('tiles').firstChild) $('tiles').innerHTML = [ORDER.slice(0, 4), ORDER.slice(4)].map(a => `<div>${a.map(sit).join('')}</div>`).join('');
   $('tk1').textContent = $('tk2').textContent = `Права не скасовано  •  Дані оновлено ${dt(meta.dataset_date)}  •  Рішень у базі: ${cards.length}  •  Верховного Суду: ${ppl.supreme.for.length + ppl.supreme.against.length}  •`;
+  $('hope').innerHTML = ppl.hope.map(t => { const c = byId.get(t.id); return c ? `<li><a href="#card-${esc(c.id)}"><span>${esc(t.text)}</span><small>${esc(INS[c.instance])} · ${dt(c.date)}${/Верховний Суд відмовився відкривати/.test(c.later) ? ' · Верховний Суд не став переглядати' : ''}</small></a></li>` : ''; }).join('');
   $('off-top').outerHTML = offList([0, 5, 8].map(i => offi.items[i])).replace('<ul', '<ul id="off-top"');
   $('off-all').textContent = `Усі роз’яснення: ${offi.items.length}`;
   const f = ppl.supreme.for, a = ppl.supreme.against;
