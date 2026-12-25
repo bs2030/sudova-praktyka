@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/check.py)",
+      "Bash(python3 scripts/build.py)",
+      "Bash(python3 scripts/verify.py:*)",
+      "Bash(python3 -m unittest:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(python3 scripts/fetch_index.py:*)",
+      "Bash(python3 scripts/fetch_texts.py:*)"
+    ],
+    "deny": [
+      "WebFetch(domain:reyestr.court.gov.ua)",
+      "Edit(./docs/data/**)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { [ -z \"$(git status --porcelain data)\" ] || python3 scripts/check.py 1>&2 || exit 2; }"
+          }
+        ]
+      }
+    ]
+  }
+}
