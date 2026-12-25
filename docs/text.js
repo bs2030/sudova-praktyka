@@ -23,10 +23,10 @@ window.METHOD_UK = (m, c) => `<p><strong>Українською</strong> · <a h
 <h2>Як відбирали рішення</h2>
 <ol>
 <li>У наборах за 2025 і 2026 роки знайшли постанови й рішення в категорії «військового обліку, мобілізаційної підготовки та мобілізації». Це ${num(m.pop.sc, 'uk')} постанови Верховного Суду, ${num(m.pop.ap, 'uk')} апеляційних рішень і ${num(m.pop.fi, 'uk')} рішень першої інстанції.</li>
-<li>До них додали суміжні категорії: охорона здоров’я й медико-соціальна експертиза, оборона та безпека, проходження військової служби і звільнення з неї.</li>
+<li>До них додали суміжні категорії: охорона здоров’я й медико-соціальна експертиза, оборона та безпека, проходження військової служби і звільнення з неї. Одну постанову Верховного Суду взяли з кримінальних справ про ухилення від призову.</li>
 <li>Завантажили ${num(m.texts, 'uk')} текстів. Постанови Верховного Суду в цих категоріях узяли всі, ${num(m.texts_sc, 'uk')}. Апеляцію та першу інстанцію взяли рівномірною вибіркою за датою: кожне N-те рішення.</li>
 <li>Програма розклала тексти за вісьмома темами порталу за словами в позовних вимогах.</li>
-<li>З кожної теми відібрали до 12 рішень: спершу Верховний Суд і апеляція, рішення по суті, різні суди, різні причини перемоги й поразки.</li>
+<li>З кожної теми відібрали до 13 рішень: спершу Верховний Суд і апеляція, рішення по суті, різні суди, різні причини перемоги й поразки.</li>
 </ol>
 <p>Останній крок залежить від судження того, хто відбирає. Тому числа на порталі описують добірку, а не судову практику загалом, і відсотків перемог ми не рахуємо.</p>
 <h2>Що означає результат</h2>
@@ -69,10 +69,10 @@ window.METHOD_EN = (m, c) => `<div lang="en" style="display:grid;gap:14px"><p><a
 <h2>How decisions were selected</h2>
 <ol>
 <li>In the 2025 and 2026 datasets we found judgments in the category “military registration, mobilisation preparation and mobilisation”: ${num(m.pop.sc, 'en-GB')} by the Supreme Court, ${num(m.pop.ap, 'en-GB')} on appeal and ${num(m.pop.fi, 'en-GB')} at first instance.</li>
-<li>We added related categories: health care and disability assessment, defence and security, military service and discharge from it.</li>
+<li>We added related categories: health care and disability assessment, defence and security, military service and discharge from it. One Supreme Court judgment comes from criminal cases on evading conscription.</li>
 <li>We downloaded ${num(m.texts, 'en-GB')} texts. All ${num(m.texts_sc, 'en-GB')} Supreme Court judgments in these categories were taken. Appeal and first-instance decisions were sampled evenly by date, taking every Nth decision.</li>
 <li>Software sorted the texts into the portal’s eight topics by the wording of the claims.</li>
-<li>Up to 12 decisions were chosen per topic, with priority for the Supreme Court and appeal courts, rulings on the merits, different courts, and different reasons for winning and losing.</li>
+<li>Up to 13 decisions were chosen per topic, with priority for the Supreme Court and appeal courts, rulings on the merits, different courts, and different reasons for winning and losing.</li>
 </ol>
 <p>The last step depends on judgement. The numbers on this portal therefore describe a selection, not court practice as a whole, and we do not publish success rates.</p>
 <h2>What the outcomes mean</h2>

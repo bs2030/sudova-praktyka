@@ -42,4 +42,17 @@ class Data(unittest.TestCase):
         self.assertEqual(r, [['1', '1/2/26', '2026-01-02', '4855', '66/ab.rtf', '13788', '2']])
 
 
+class Seo(unittest.TestCase):
+    def test_head_and_sitemap(self):
+        import re, xml.etree.ElementTree as ET
+        def rd(n):
+            with open(f'{common.SITE}/{n}', encoding='utf-8') as f: return f.read()
+        h = rd('index.html'); u = re.search(r'rel="canonical" href="([^"]+)"', h).group(1)
+        g = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))['@graph']
+        self.assertEqual({x['@type'] for x in g}, {'WebSite', 'Dataset'}); self.assertTrue(all(x['url'] == u for x in g))
+        for x in g[1]['distribution']: self.assertTrue(os.path.exists(f"{common.SITE}/{x['contentUrl'][len(u):]}"))
+        self.assertEqual([x.text for x in ET.fromstring(rd('sitemap.xml')).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')], [u])
+        self.assertIn(u + 'sitemap.xml', rd('robots.txt'))
+
+
 if __name__ == '__main__': unittest.main()

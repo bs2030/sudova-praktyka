@@ -69,12 +69,26 @@ ${s ? `<div class="quad" style="margin-top:14px">${block('Що спрацьов�
 <h2 style="margin-top:14px">Усі рішення категорії</h2><div class="list">${l.map(c => `<div class="it"><div>${chip(c.result)}<small>${dt(c.date)}<br>${esc(INS[c.instance])}</small></div><div><h3><a href="#card-${esc(c.id)}">${esc(c.title)}</a></h3><small>справа ${esc(c.case_number)} · ${esc(c.court)}</small></div></div>`).join('')}</div>`;
 }
 
+// Назва й опис сторінки для вкладки браузера, закладок і пошуковиків
+const DESC = document.querySelector('meta[name="description"]'), HOME_T = document.title, HOME_D = DESC.content;
+const short = s => s.length > 160 ? s.slice(0, 160).replace(/\s+\S*$/, '') + '…' : s;
+function head(v, h, id) {
+  const c = v === 'card' && byId.get(id), k = v === 'cat' && CATS.find(x => x[0] === id);
+  const [t, d] = c ? [c.title, short(c.decisive)] : k ? [k[1] + ': рішення судів', k[2] + ' Що спрацьовує в суді, що ні, і які докази вирішують.']
+    : h === 'method-en' ? ['Methodology', 'Where the court decisions come from, how they were selected, who wrote the summaries and what has not been checked yet.']
+    : v === 'method' ? ['Методика', 'Звідки взяті судові рішення, як їх відбирали, хто склав картки і що ще не перевірено.']
+    : v === 'catalog' ? ['Каталог судових рішень', 'Пошук серед рішень про мобілізацію за темою, результатом, інстанцією, роком і судом.']
+    : v === 'about' ? ['Про проєкт', 'Навіщо створено портал, за якими правилами він працює і чого на ньому немає.'] : ['', HOME_D];
+  document.title = t ? t + ' | Портал про ТЦК і мобілізацію' : HOME_T; DESC.content = d;
+}
+
 function route() {
   const h = location.hash.slice(1) || 'home', m = /^(card|cat)-(.+)$/.exec(h);
   const v = m ? m[1] : h.startsWith('method') ? 'method' : ['home', 'catalog', 'about'].includes(h) ? h : 'home';
   if (v === 'home') home(); if (v === 'catalog') catalog(); if (v === 'card') card(m[2]); if (v === 'cat') cat(m[2]);
   if (v === 'method') $('method').innerHTML = h === 'method-en' ? window.METHOD_EN(meta, cards) : window.METHOD_UK(meta, cards);
   if (v === 'about') $('about').innerHTML = window.ABOUT(meta, cards);
+  head(v, h, m?.[2]);
   for (const x of ['home', 'catalog', 'card', 'cat', 'method', 'about']) $('v-' + x).hidden = x !== v;
   document.querySelectorAll('header nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.querySelector('.more').open = false;

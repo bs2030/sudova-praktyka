@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bs2030.github.io/sudova-praktyka/sitemap.xml
